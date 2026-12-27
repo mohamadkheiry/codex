@@ -112,6 +112,9 @@ const shot = (p, n) =>
   p.screenshot({
     path: path.join(out, "qr-" + n + ".png"),
     animations: "disabled",
+    // Screenshots can be shared as bug reports. Never capture live pairing data.
+    mask: [p.locator("#cslink-address, #cslink-qr, #cslink-pin, .studio-pair-modal video")],
+    maskColor: "#697385",
   });
 try {
   if (desktop) {
@@ -335,7 +338,8 @@ try {
   }
   assert.deepEqual(errors, []);
 } catch (e) {
-  console.error("stage failure", e.message.slice(0, 320), errors);
+  // Playwright errors may include DOM snapshots and image data URLs.
+  console.error("Pairing UI check failed", e.name, "page errors", errors.length);
   process.exitCode = 1;
 } finally {
   A.close();
