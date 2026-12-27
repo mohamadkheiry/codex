@@ -71,6 +71,28 @@ async function fixture(t) {
     });
   return { c, post, url: s.origin };
 }
+test("keeps attached file names and contents out of the chat list", async (t) => {
+  const { c, post } = await fixture(t);
+  c.call = async () => ({
+    data: [
+      {
+        id: "flat",
+        preview: "Check this --- Attached text file: private.txt --- secret",
+      },
+      {
+        id: "multiline",
+        preview:
+          "First line\n\n--- Attached text file: private.txt ---\nsecret",
+      },
+      { id: "manual", name: "A custom title", preview: "Never shown" },
+    ],
+  });
+  const { list } = await (await post("threads")).json();
+  assert.deepEqual(
+    list.map((t) => t.title),
+    ["Check this", "First line", "A custom title"],
+  );
+});
 test("rejects foreign origins, stale sessions and unknown threads", async (t) => {
   const { c, post, url } = await fixture(t);
   assert.equal(

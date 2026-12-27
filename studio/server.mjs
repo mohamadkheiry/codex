@@ -33,7 +33,11 @@ async function git(cwd, ...args) {
 }
 const compact = (t) => ({
   id: t.id,
-  title: (t.name || t.preview || "New chat").slice(0, 120),
+  title: (
+    (t.name || t.preview || "")
+      .split(/--- Attached text file:|[\r\n]/, 1)[0]
+      .trim() || "New chat"
+  ).slice(0, 120),
   updated: t.updatedAt,
 });
 const allowed = new Set([

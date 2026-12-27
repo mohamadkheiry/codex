@@ -934,7 +934,7 @@ function App() {
           </p>
           <p>{cwd}</p>
           <footer>
-            <small>Codex Studio · Independent client · 0.1.1</small>
+            <small>Codex Studio · Independent client · 0.1.2</small>
             <button onClick={() => open(cwd)} disabled={busy}>
               Reconnect
             </button>

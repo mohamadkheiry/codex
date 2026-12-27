@@ -580,9 +580,12 @@ article.user > div {
 article.agent p {
   margin: 0.65rem 0;
 }
+article.agent li {
+  margin-inline-start: 1.65rem;
+}
 article.agent ol,
 article.agent ul {
-  padding-inline-start: 1.65rem;
+  padding-inline-start: 0;
 }
 article.agent h1,
 article.agent h2,
