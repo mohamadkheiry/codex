@@ -222,6 +222,7 @@ export async function* runAppServerTurn(
     // A replacement server cannot resume until the old writer releases its lock.
     await idle.close();
     if (signal?.aborted) throw abortError(signal);
+    if (streamClosed?.aborted) return;
   }
 
   // An auth restart must verify the replacement process from its first message.
@@ -451,10 +452,10 @@ async function* runConnection(
 
   function cancel() {
     const error = signal?.aborted ? abortError(signal) : undefined;
-    if (!finished && restoreIdle && error) {
+    if (!finished && restoreIdle && (error || streamClosed?.aborted)) {
       // A pending resume can still replace the grants. Drain its reply before
       // handing the writer back, with the same grace period as an interrupt.
-      registrationTimeout = setTimeout(() => finish(error, true), 2000).unref();
+      registrationTimeout ??= setTimeout(() => finish(error, true), 2000).unref();
       return;
     }
     finish(error, true);
@@ -539,17 +540,18 @@ async function* runConnection(
   }
 
   function fail(error: unknown) {
-    if (registrationTimeout && signal) return finish(abortError(signal), true);
+    if (registrationTimeout) return finish(signal?.aborted ? abortError(signal) : undefined, true);
     finish(error instanceof Error ? error : new Error("App Server failed"));
   }
 
-  function rejectRegistration(error: Error) {
+  function rejectRegistration(error?: Error) {
     if (restoreIdle) {
       released = restoreIdle();
       retain = released;
       restoreIdle = undefined;
     }
-    fail(error);
+    if (error) fail(error);
+    else cancel();
   }
 
   function readConfig(cwd: string, includeLayers = true) {
@@ -910,6 +912,7 @@ async function* runConnection(
     });
     if (!line || finished) return;
     if (signal?.aborted) return fail(abortError(signal));
+    if (streamClosed?.aborted) return cancel();
     if (missing) {
       // Validate both requests before borrowing the writer that holds commands and cells.
       const registration = encode({
@@ -919,6 +922,7 @@ async function* runConnection(
       });
       if (!registration || finished) return;
       if (signal?.aborted) return fail(abortError(signal));
+      if (streamClosed?.aborted) return cancel();
       restoreIdle = session.captureIdleOwner(threadId);
       attach();
       // Until the reply arrives we cannot safely reuse the previous grants.
@@ -1029,7 +1033,7 @@ async function* runConnection(
           if (result.thread.id !== threadId || !Array.isArray(result.dynamicToolRegistrations))
             throw new Error("Invalid App Server tool registration reply");
           rememberThread(result);
-          if (signal?.aborted) return rejectRegistration(abortError(signal));
+          if (registrationTimeout) return rejectRegistration();
         }
         startTurn(result);
       } else if (message.id === "turn/start" && !turnId) {

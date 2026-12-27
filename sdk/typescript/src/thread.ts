@@ -121,20 +121,19 @@ export class Thread {
     let options: TurnOptions | undefined;
     try {
       const { toolConfirmation } = turnOptions;
-      if (toolConfirmation === undefined)
-        return { events: this.runStreamedInternal(input, turnOptions, {}) };
-
-      // Pin the signal even if a later getter throws. Never retry a failed getter.
-      options = {};
-      options.signal = turnOptions.signal;
-      options = snapshotOptions(turnOptions, options.signal, toolConfirmation);
+      if (toolConfirmation !== undefined) {
+        // Pin the signal even if a later getter throws. Never retry a failed getter.
+        options = {};
+        options.signal = turnOptions.signal;
+        options = snapshotOptions(turnOptions, options.signal, toolConfirmation);
+      }
     } catch (error) {
       // Only the first read claims the queue and any isolated job attempt.
       return { events: this.runStreamedInternal(input, options ?? turnOptions, { error }) };
     }
 
-    // Async generators queue return/throw behind a pending next(). Revoke a
-    // live confirmation immediately, even when the next event depends on it.
+    // Async generators queue return/throw behind a pending next(). Signal the
+    // turn directly so a server read or callback cannot block stream closure.
     const closed = new AbortController();
     const events = this.runStreamedInternal(input, turnOptions, {
       options,

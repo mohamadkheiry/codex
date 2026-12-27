@@ -1109,6 +1109,27 @@ it("releases the previous writer before applying a new sandbox on resume", async
   await run;
 });
 
+it("does not launch a replacement server if the stream closes while the old one exits", async () => {
+  const server = fakeServer();
+  await leaveCommandRunning(server);
+  server.start.mockImplementationOnce(() => {
+    throw new Error("Unexpected replacement server");
+  });
+  const resumed = new Thread(
+    server.cli,
+    { skipGitRepoCheck: true, sandboxMode: "read-only" },
+    server.thread.id,
+  );
+  const { events } = await resumed.runStreamed("Use the new sandbox");
+  const closing = once(server.child.stdin, "finish");
+  const read = events.next();
+  await closing;
+  const stopped = events.return(undefined);
+  await expect(read).resolves.toMatchObject({ done: true });
+  await stopped;
+  expect(server.start).toHaveBeenCalledTimes(1);
+});
+
 it("keeps the selected thread's command if an earlier run finishes last", async () => {
   const { thread, start } = fakeServer();
   const earlier = fakeServer(null, undefined, "earlier");
@@ -1954,6 +1975,54 @@ it("keeps private fields out of item notifications and turn snapshots", async ()
   });
   const visible = [user, { ...reasoning, content: [] }, { ...answer, moderation: null }];
   expect(seen).toEqual([visible, ...visible.flatMap((item) => [item, item]), visible]);
+});
+
+it.each(["return", "throw"])(
+  "interrupts a stream when %s is called during a pending read",
+  async (mode) => {
+    const { thread, receive, requests, child } = fakeServer();
+    const { events } = await thread.runStreamed("Hello");
+    await events.next();
+    receive(started);
+    await events.next();
+
+    const read = events.next();
+    const error = new Error("Stop reading");
+    const stopped =
+      mode === "return"
+        ? expect(events.return(undefined)).resolves.toMatchObject({ done: true })
+        : expect(events.throw(error)).rejects.toBe(error);
+    // A late server event must not be needed to unblock next().
+    await new Promise(setImmediate);
+    expect(requests.at(-1)).toMatchObject({
+      method: "turn/interrupt",
+      params: { threadId: "thread", turnId: turn.id },
+    });
+    await expect(read).resolves.toMatchObject({ done: true });
+    await stopped;
+    expect(child.stdin.writableEnded).toBe(true);
+  },
+);
+
+it("stops waiting for a notification handler when the stream is closed", async () => {
+  const { thread, receive } = fakeServer();
+  let entered!: () => void;
+  const handling = new Promise<void>((resolve) => {
+    entered = resolve;
+  });
+  const { events } = await thread.runStreamed("Hello", {
+    onNotification() {
+      entered();
+      return new Promise<void>(() => {});
+    },
+  });
+  await events.next();
+  const read = events.next();
+  receive(started);
+  await handling;
+  const stopped = events.return(undefined);
+  await expect(read).resolves.toMatchObject({ done: true });
+  await expect(stopped).resolves.toMatchObject({ done: true });
 });
 
 it("stops waiting for a notification handler when the caller aborts", async () => {
@@ -2849,6 +2918,27 @@ it.each([
   expect(server.start).toHaveBeenCalledTimes(1);
   expect(requests.filter((r) => r.method === "thread/resume")).toHaveLength(resumes);
   await thread.close();
+});
+
+it("keeps the previous command when a stream closes during tool registration", async () => {
+  const server = fakeServer("thread");
+  server.resume.dynamicToolRegistrations = [];
+  await leaveCommandRunning(server);
+  server.resume.deferred = true;
+  const { events } = await server.thread.runStreamed("Cancel", { tools: [new Lookup("unused")] });
+  const read = events.next();
+  await once(server.child.stdin, "data");
+  expect(server.requests.at(-1)?.method).toBe("thread/resume");
+  const stopped = events.return(undefined);
+  server.receive({
+    id: "thread/resume",
+    result: { thread: { id: "thread" }, dynamicToolRegistrations: [{ name: "lookup" }] },
+  });
+  await expect(read).resolves.toMatchObject({ done: true });
+  await stopped;
+  expect(server.requests.filter((r) => r.method === "turn/start")).toHaveLength(1);
+  expect(server.child.stdin.writableEnded).toBe(false);
+  await server.thread.close();
 });
 
 it("discards the writer if a cancelled registration never replies", async () => {
