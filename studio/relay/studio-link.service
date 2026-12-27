@@ -1,0 +1,34 @@
+[Unit]
+Description=Codex Studio one-time chat link relay
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/studio-link
+ExecStart=/usr/bin/python3.12 -I -B /opt/studio-link/relay.py --bind 0.0.0.0 --port 8443
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+LimitNOFILE=512
+LimitCORE=0
+MemoryMax=192M
+TasksMax=8
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

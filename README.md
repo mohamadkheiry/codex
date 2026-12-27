@@ -14,7 +14,7 @@ Release notes · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/
 
 **Pull requests are welcome.** [Read the contribution guide](docs/contributing.md) or [compare your branch](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). Choose **compare across forks** and set the base to `mohamadkheiry/codex` on `main`.
 
-![Studio in dark mode, with a local project and a new chat](studio/screenshot.png)
+![Studio in light mode, with a local project and a new chat](studio/screenshot.png)
 
 To try Studio with Node.js 22.12+ and a signed-in Codex CLI, run these commands from the repository root.
 
@@ -34,6 +34,8 @@ Open a trusted folder. Studio starts in **Read only** mode. Select **Workspace w
 Open **Settings → Language** to choose English, Persian, Arabic, Turkish, German or French in desktop or web Studio. On Android, choose the language before signing in or from the account menu.
 
 The desktop and Android apps can [share one chat by QR](studio/LINK-DEVICES.md) on a trusted private network. The guest sees recent excerpts and new messages. The host approves each proposed prompt and keeps the sign-in credentials. Pairing is unavailable in the browser client. See the [Android guide](https://github.com/mohamadkheiry/codex-android#english) for phone setup, folder access and command limits.
+
+**Studio 0.5.0 + Android 0.6.0** · Internet mode requires both apps to be built with the [same relay](studio/relay/). The older downloads above support local pairing only. For separate networks, choose **Internet** on the host. For a direct connection, use the same private Wi-Fi and choose **Local network**.
 
 ### Test or translate Studio
 
@@ -145,7 +147,7 @@ This repository is licensed under the [Apache-2.0 License](LICENSE).
 
 برای مشارکت، [راهنما](docs/contributing.md) را بخوانید یا [شاخهٔ خود را مقایسه کنید](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). در گیت‌هاب **compare across forks** را انتخاب کنید. مقصد درخواست ادغام باید شاخهٔ `main` در مخزن `mohamadkheiry/codex` باشد.
 
-![نمای تیرهٔ استودیو با یک پروژهٔ محلی و گفت‌وگوی تازه](studio/screenshot.png)
+![نمای روشن استودیو با یک پروژهٔ محلی و گفت‌وگوی تازه](studio/screenshot.png)
 
 ### اجرای استودیو
 
@@ -171,6 +173,8 @@ npm start
 در دسکتاپ و وب از بخش **تنظیمات ← زبان** فارسی، انگلیسی، عربی، ترکی، آلمانی یا فرانسوی را انتخاب کنید. در اندروید این گزینه پیش از ورود یا در منوی حساب قرار دارد.
 
 در نسخه‌های دسکتاپ و اندروید می‌توانید در یک شبکهٔ خصوصی مطمئن [یک گفت‌وگو را با QR به اشتراک بگذارید](studio/LINK-DEVICES.md). مهمان گزیده‌ای از پیام‌های اخیر و پیام‌های جدید را می‌بیند. میزبان هر درخواست را جداگانه تأیید می‌کند و اطلاعات ورود روی دستگاه او می‌ماند. نسخهٔ مرورگر از این اتصال پشتیبانی نمی‌کند. [راهنمای اندروید](https://github.com/mohamadkheiry/codex-android#fa) نصب، دسترسی به پوشه و محدودیت فرمان‌ها را توضیح می‌دهد.
+
+**Studio 0.5.0 + Android 0.6.0** · برای اتصال اینترنتی، هر دو برنامه باید با نشانی [یک سرور واسط](studio/relay/) ساخته شوند. نسخه‌های قدیمی پیوندهای بالا فقط اتصال محلی دارند. برای اتصال از دو شبکهٔ متفاوت، روی میزبان «اینترنت» را انتخاب کنید. برای اتصال مستقیم، هر دو دستگاه را به یک وای‌فای خصوصی وصل کنید و «شبکهٔ محلی» را بزنید.
 
 ### آزمون و ترجمه
 
@@ -289,7 +293,7 @@ brew install --cask codex
 
 نرحّب بطلبات الدمج. اقرأ [دليل المساهمة](docs/contributing.md) أو [قارِن فرعك](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). اختر **compare across forks** واجعل الوجهة فرع `main` في مستودع `mohamadkheiry/codex`.
 
-![واجهة Studio الداكنة مع مشروع محلي ومحادثة جديدة](studio/screenshot.png)
+![واجهة Studio الفاتحة مع مشروع محلي ومحادثة جديدة](studio/screenshot.png)
 
 ### تشغيل Studio
 
@@ -313,6 +317,8 @@ npm start
 اختر **الإعدادات ← اللغة** في نسخة سطح المكتب أو الويب. على أندرويد، اختر اللغة قبل تسجيل الدخول أو من قائمة الحساب. اللغات المتاحة هي العربية والفارسية والإنجليزية والتركية والألمانية والفرنسية. لتغيير لغة هذا الدليل استخدم الروابط في أعلاه.
 
 يمكن لتطبيقي سطح المكتب وأندرويد [مشاركة محادثة واحدة برمز QR](studio/LINK-DEVICES.md) على شبكة خاصة موثوقة. يرى الضيف مقتطفات حديثة والرسائل الجديدة. يوافق المضيف على كل طلب وتبقى بيانات الدخول لديه. المتصفح لا يدعم الربط. راجع [دليل أندرويد](https://github.com/mohamadkheiry/codex-android#ar) للتثبيت والوصول إلى المجلدات وحدود الأوامر.
+
+**Studio 0.5.0 + Android 0.6.0** · يتطلب الربط عبر الإنترنت بناء التطبيقين بعنوان [الخادم الوسيط نفسه](studio/relay/). تدعم التنزيلات القديمة أعلاه الربط المحلي فقط. عند استخدام شبكتين مختلفتين اختر «الإنترنت» على الجهاز المضيف. للربط المباشر اختر «الشبكة المحلية» واتصل بالشبكة الخاصة نفسها.
 
 ### الاختبار والترجمة
 
@@ -426,7 +432,7 @@ Sürüm notları · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releas
 
 Katkılarınızı bekliyoruz. [Katkı kılavuzunu](docs/contributing.md) okuyun veya [dalınızı karşılaştırın](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). **compare across forks** seçeneğiyle hedef olarak `mohamadkheiry/codex` deposunun `main` dalını seçin.
 
-![Koyu temada yerel proje ve yeni sohbet](studio/screenshot.png)
+![Açık temada yerel proje ve yeni sohbet](studio/screenshot.png)
 
 ### Studio’yu çalıştırma
 
@@ -446,6 +452,8 @@ npm start
 Masaüstünde veya web’de **Ayarlar → Dil** yolunu izleyin. Android’de oturum açmadan önce veya hesap menüsünden dil seçebilirsiniz. İngilizce, Farsça, Arapça, Türkçe, Almanca ve Fransızca desteklenir. Bu kılavuzun dilini sayfanın başındaki bağlantılarla değiştirebilirsiniz.
 
 Masaüstü ve Android uygulamaları güvenilir bir özel ağda [tek bir sohbeti QR ile paylaşabilir](studio/LINK-DEVICES.md). Konuk son iletilerden bölümler ve yeni iletileri görür. Ana cihazdaki kullanıcı her öneriyi onaylar. Oturum bilgileri ana cihazda kalır. Tarayıcıda eşleştirme yoktur. Telefon kurulumu, klasör erişimi ve komut sınırları için [Android kılavuzuna](https://github.com/mohamadkheiry/codex-android#tr) bakın.
+
+**Studio 0.5.0 + Android 0.6.0** · İnternet için iki uygulama [aynı aktarma sunucusuyla](studio/relay/) derlenmelidir. Yukarıdaki eski sürümler yalnızca yerel bağlantıyı destekler. Farklı ağlarda ana cihazda **İnternet** seçeneğini kullanın. Doğrudan bağlantı için aynı özel Wi-Fi ağına bağlanıp **Yerel ağ** seçeneğini seçin.
 
 ### Test ve çeviri
 
@@ -535,7 +543,7 @@ Versionshinweise · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releas
 
 Pull Requests sind willkommen. Lies den [Leitfaden](docs/contributing.md) oder [vergleiche deinen Branch](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). Wähle **compare across forks** und als Ziel den Branch `main` im Repository `mohamadkheiry/codex`.
 
-![Studio im dunklen Design mit lokalem Projekt und neuem Chat](studio/screenshot.png)
+![Studio im hellen Design mit lokalem Projekt und neuem Chat](studio/screenshot.png)
 
 ### Studio starten
 
@@ -555,6 +563,8 @@ npm start
 Öffne auf dem Desktop oder im Browser **Einstellungen → Sprache**. Unter Android kannst du die Sprache vor der Anmeldung oder im Kontomenü ändern. Zur Auswahl stehen Englisch, Persisch, Arabisch, Türkisch, Deutsch und Französisch. Die Sprache dieser Anleitung wählst du über die Links oben auf der Seite.
 
 Mit der Desktop- und der Android-App kannst du in einem vertrauenswürdigen privaten Netz [einen Chat per QR-Code teilen](studio/LINK-DEVICES.md). Der Gast sieht Ausschnitte der letzten Nachrichten und neue Beiträge. Der Host prüft jede Anfrage und behält die Anmeldedaten. Die Webversion unterstützt dies nicht. Die [Android-Anleitung](https://github.com/mohamadkheiry/codex-android#de) erklärt Einrichtung, Ordnerzugriff und verfügbare Befehle.
+
+**Studio 0.5.0 + Android 0.6.0** · Für Internet müssen beide Apps mit [demselben Relay](studio/relay/) gebaut sein. Die älteren Downloads oben unterstützen nur lokale Verbindungen. Wähle für verschiedene Netze auf dem Host **Internet**. Für eine direkte Verbindung nutze dasselbe private WLAN und **Lokales Netzwerk**.
 
 ### Studio testen und übersetzen
 
@@ -644,7 +654,7 @@ Notes de version · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releas
 
 Les demandes de fusion sont les bienvenues. Lisez le [guide de contribution](docs/contributing.md) ou [comparez votre branche](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). Choisissez **compare across forks** puis la branche `main` du dépôt `mohamadkheiry/codex` comme destination.
 
-![Studio en mode sombre avec un projet local et une nouvelle conversation](studio/screenshot.png)
+![Studio en mode clair avec un projet local et une nouvelle conversation](studio/screenshot.png)
 
 ### Lancer Studio
 
@@ -664,6 +674,8 @@ Ouvrez [l’application locale](http://127.0.0.1:4317) ou lancez Electron avec `
 Sur ordinateur ou dans le navigateur, ouvrez **Paramètres → Langue**. Sur Android, choisissez la langue avant de vous connecter ou dans le menu du compte. Les langues disponibles sont l’anglais, le persan, l’arabe, le turc, l’allemand et le français. Les liens en haut de ce fichier permettent de changer la langue du guide.
 
 Les applications pour ordinateur et Android peuvent [partager une conversation par QR code](studio/LINK-DEVICES.md) sur un réseau privé de confiance. L’invité voit des extraits récents et les nouveaux messages. L’hôte approuve chaque demande et conserve les identifiants. Le navigateur ne gère pas l’association. Le [guide Android](https://github.com/mohamadkheiry/codex-android#fr) détaille l’installation, l’accès aux dossiers et les limites des commandes.
+
+**Studio 0.5.0 + Android 0.6.0** · Pour Internet, les deux applications doivent être compilées avec [le même relais](studio/relay/). Les anciens téléchargements ci-dessus prennent uniquement en charge le réseau local. Sur des réseaux différents, sélectionnez **Internet** sur l’hôte. Pour une liaison directe, choisissez **Réseau local** et connectez les appareils au même Wi-Fi privé.
 
 ### Tester et traduire Studio
 

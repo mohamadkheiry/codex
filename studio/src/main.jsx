@@ -8,6 +8,9 @@ import "./link-ui.css";
 import "./session-link.css";
 import { createRoot } from "react-dom/client";
 import {
+  CircleAlert,
+  Globe2,
+  MessageSquare,
   PanelLeft,
   PanelRight,
   ArrowUp,
@@ -44,6 +47,7 @@ import {
 } from "lucide-react";
 import { api, get, save, label, timeAgo, upsert } from "./data";
 import { Mark, Icon, Dialog, Changes, Message, Approval } from "./views";
+import "./identity.css";
 import "./style.css";
 import ModelPicker from "./ModelPicker";
 import { t } from "./strings";
@@ -490,14 +494,13 @@ function App() {
     t.title.toLowerCase().includes(query.toLowerCase()),
   );
   const pinnedHere = threads.filter((t) => pinned.includes(t.id));
-  const tabs = (
-    <>
-      <Icon
-        title={t("Toggle sidebar (Ctrl+B)")}
-        onClick={() => expand(!sidebar)}
-      >
-        <PanelLeft />
-      </Icon>
+  const sidebarButton = (
+    <Icon title={t("Toggle sidebar (Ctrl+B)")} onClick={() => expand(!sidebar)}>
+      <PanelLeft />
+    </Icon>
+  );
+  const navigation = (
+    <div className="navigation">
       <Icon
         title={t("Back")}
         disabled={busy || history.index === 0}
@@ -512,7 +515,7 @@ function App() {
       >
         <ArrowRight />
       </Icon>
-    </>
+    </div>
   );
   const row = (thread) => (
     <div
@@ -553,9 +556,18 @@ function App() {
       )}
       {sidebar && (
         <aside className="sidebar">
-          <div className="top">{tabs}</div>
+          <div className="top">
+            <div className="wordmark">
+              <Mark />
+              <bdi dir="ltr">
+                Codex<span> Studio</span>
+              </bdi>
+            </div>
+            <span className="grow" />
+            {sidebarButton}
+          </div>
           <nav>
-            <button onClick={() => go()} disabled={busy}>
+            <button className="new-chat" onClick={() => go()} disabled={busy}>
               <SquarePen />
               {t("New chat")}
               <kbd dir="ltr">{t("Ctrl")} N</kbd>
@@ -566,6 +578,7 @@ function App() {
               <kbd dir="ltr">{t("Ctrl")} K</kbd>
             </button>
             <button
+              aria-pressed={panel}
               onClick={() => {
                 toggle(!panel);
                 if (mobile()) expand(false);
@@ -592,8 +605,12 @@ function App() {
             {projects.map((d) =>
               d === cwd ? (
                 <React.Fragment key={d}>
-                  <div className="project">
-                    <button title={cwd} onClick={() => setExpanded(!expanded)}>
+                  <div className="project active-project">
+                    <button
+                      aria-expanded={expanded}
+                      title={cwd}
+                      onClick={() => setExpanded(!expanded)}
+                    >
                       {expanded ? <FolderOpen /> : <Folder />}
                       <bdi>{project.name}</bdi>
                     </button>
@@ -624,7 +641,7 @@ function App() {
                           disabled={busy}
                           onClick={() => go()}
                         >
-                          {t("New chat")}
+                          <MessageSquare /> {t("New chat")}
                         </button>
                       )}
                     </div>
@@ -648,25 +665,28 @@ function App() {
               ),
             )}
           </div>
-          {window.studioDesktop?.pair && (
-            <button
-              className="settings"
-              onClick={linkDevice}
-              disabled={!linked && (busy || loading)}
-            >
-              {linked ? <Unlink color="#3899ff" /> : <QrCode />}
-              {t(linked ? "Disconnect device" : "Link devices")}
+          <div className="sidebar-bottom">
+            {window.studioDesktop?.pair && (
+              <button
+                className="settings"
+                onClick={linkDevice}
+                disabled={!linked && (busy || loading)}
+              >
+                {linked ? <Unlink color="#3899ff" /> : <QrCode />}
+                {t(linked ? "Disconnect device" : "Link devices")}
+              </button>
+            )}
+            <button className="settings" onClick={() => dialog("settings")}>
+              <Settings2 />
+              {t("Settings")}
             </button>
-          )}
-          <button className="settings" onClick={() => dialog("settings")}>
-            <Settings2 />
-            {t("Settings")}
-          </button>
+          </div>
         </aside>
       )}
       <section className="workspace">
         <div className="top">
-          {!sidebar && tabs}
+          {!sidebar && sidebarButton}
+          {navigation}
           <bdi>{current ? title || t("Chat") : t("New chat")}</bdi>
           {current && (
             <Icon
@@ -690,7 +710,11 @@ function App() {
             <FolderOpen />
             {t("Open")}
           </button>
-          <Icon title={t("Review changes")} onClick={() => toggle(!panel)}>
+          <Icon
+            aria-pressed={panel}
+            title={t("Review changes")}
+            onClick={() => toggle(!panel)}
+          >
             <PanelRight />
           </Icon>
         </div>
@@ -729,7 +753,7 @@ function App() {
           <div className="wrap compose">
             {!current && !items.length && (
               <div className="welcome">
-                <Mark size={39} />
+                <div className="studio-art" aria-hidden="true" />
                 <h1>{t("What should we build?")}</h1>
                 <button
                   className="location"
@@ -744,6 +768,7 @@ function App() {
             )}
             {error && (
               <div className="notice" role="alert">
+                <CircleAlert />
                 <div dir="auto">
                   {error.file ? (
                     <>
@@ -766,9 +791,18 @@ function App() {
             {requests[0] && <Approval request={requests[0]} answer={answer} />}
             <div
               className="composer"
-              onDragOver={(e) => e.preventDefault()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (e.dataTransfer.types.includes("Files"))
+                  e.currentTarget.classList.add("drop-target");
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget))
+                  e.currentTarget.classList.remove("drop-target");
+              }}
               onDrop={(e) => {
                 e.preventDefault();
+                e.currentTarget.classList.remove("drop-target");
                 addFiles(Array.from(e.dataTransfer.files));
               }}
             >
@@ -829,6 +863,10 @@ function App() {
                 </Icon>
                 <div className="control">
                   <button
+                    className={
+                      write ? "permission-toggle writing" : "permission-toggle"
+                    }
+                    aria-expanded={menu === "permissions"}
                     title={t("Permissions")}
                     aria-label={t("Permissions")}
                     onClick={() => menuClick("permissions")}
@@ -853,6 +891,7 @@ function App() {
                       ].map(([value, name, note]) => (
                         <button
                           key={name}
+                          aria-pressed={write === value}
                           onClick={() => {
                             setWrite(value);
                             pop("");
@@ -944,8 +983,10 @@ function App() {
                       input.current.focus();
                     }}
                   >
-                    <Glyph />
-                    {t(name)}
+                    <span className="prompt-icon">
+                      <Glyph />
+                    </span>
+                    <span>{t(name)}</span>
                   </button>
                 ))}
               </div>
@@ -999,7 +1040,11 @@ function App() {
         <Dialog title={t("Choose project")} close={() => show("")}>
           <div className="results">
             {projects.map((d) => (
-              <button key={d} onClick={() => (d === cwd ? show("") : open(d))}>
+              <button
+                key={d}
+                aria-current={d === cwd}
+                onClick={() => (d === cwd ? show("") : open(d))}
+              >
                 <Folder />
                 <span>
                   <bdi>{label(d)}</bdi>
@@ -1047,7 +1092,8 @@ function App() {
       {modal === "settings" && (
         <Dialog title={t("Settings")} close={() => show("")}>
           <label className="studio-language" htmlFor="studio-language">
-            <span>
+            <span className="language-label">
+              <Globe2 />
               {t("Language")}
               {language !== "en" && (
                 <>
@@ -1074,28 +1120,45 @@ function App() {
           <div className="choices">
             {choices.map(([id, n, G]) => (
               <button
+                aria-pressed={theme === id}
                 className={theme === id ? "selected" : ""}
                 key={id}
                 onClick={() => setTheme(id)}
               >
-                <G />
-                {t(n)}
+                <span aria-hidden="true" className={"swatch " + id}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="swatch-label">
+                  <G />
+                  {t(n)}
+                </span>
               </button>
             ))}
           </div>
           <h3>{t("Local connection")}</h3>
-          <p className="status">
-            <span className={connected ? "online" : ""} />
-            {t(connected ? "Connected to Codex CLI" : "Codex CLI unavailable")}
-          </p>
-          <p dir="ltr">{cwd}</p>
-          <footer>
+          <div className="connection">
+            <p className="status" role="status">
+              <span className={connected ? "online" : ""} />
+              {t(
+                connected ? "Connected to Codex CLI" : "Codex CLI unavailable",
+              )}
+            </p>
+            <p dir="ltr" className="project-path">
+              {cwd}
+            </p>
+          </div>
+          <footer className="version-footer">
             <small>
-              <bdi>Codex Studio</bdi> · {t("Independent client")} ·{" "}
-              {t("Version")} <bdi id="studio-version" dir="ltr">{version}</bdi>
+              <bdi>Codex Studio</bdi> · {t("Version")}{" "}
+              <bdi id="studio-version" dir="ltr">
+                {version}
+              </bdi>
+              <span>{t("Independent client")}</span>
             </small>
             <button onClick={() => open(cwd)} disabled={busy}>
-              {t("Reconnect")}
+              <RefreshCw /> {t("Reconnect")}
             </button>
           </footer>
         </Dialog>

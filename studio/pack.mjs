@@ -3,6 +3,8 @@ import { cp, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
+import { relayEndpoint } from "./relay-config.mjs";
+const relay = relayEndpoint();
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const stage = await mkdtemp(join(tmpdir(), "codex-studio-build-"));
 try {
@@ -11,6 +13,12 @@ try {
     bundle: true,
     platform: "node",
     format: "cjs",
+    define: {
+      "process.env.STUDIO_RELAY_HOST": JSON.stringify(relay?.host || ""),
+      "process.env.STUDIO_RELAY_PORT": JSON.stringify(
+        String(relay?.port || ""),
+      ),
+    },
     outfile: join(stage, "pair-bundle.cjs"),
   });
   await cp(
@@ -41,6 +49,9 @@ try {
     dir: stage,
     name: "Codex Studio",
     appBundleId: "dev.local.codexstudio",
+    ...((process.env.STUDIO_PLATFORM || process.platform) === "win32"
+      ? { icon: resolve("studio.ico") }
+      : {}),
     out: resolve("out", pkg.version),
     prune: false,
     asar: true,

@@ -17,24 +17,8 @@ import {
 } from "lucide-react";
 import { api } from "./data";
 import { t } from "./strings";
-export function Mark({ size = 30 }) {
-  return (
-    <svg
-      className="mark"
-      width={size}
-      height={size}
-      viewBox="0 0 42 38"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.8"
-      aria-hidden="true"
-    >
-      <path d="M22 32h7a10 10 0 0 0 3-19.6 13 13 0 0 0-24 2A9.2 9.2 0 0 0 11 32h2" />
-      <path d="m13.5 15 5 5-5 5M23 25h5" />
-    </svg>
-  );
+export function Mark() {
+  return <span aria-hidden="true" className="studio-mark" />;
 }
 export function Icon({ title, children, ...rest }) {
   return (
@@ -59,6 +43,7 @@ export function Dialog({ title, close, children }) {
   return (
     <dialog
       ref={ref}
+      className="studio-dialog"
       aria-label={title}
       onCancel={close}
       onClick={(e) => {
@@ -108,7 +93,14 @@ const mdParts = {
     ),
   pre: ({ children }) => (
     <div className="pre">
-      <CopyText text={String(children.props?.children || "")} />
+      <div className="snippet-bar">
+        <Terminal />
+        <bdi dir="ltr">
+          {children.props?.className?.replace(/^language-/, "")}
+        </bdi>
+        <span className="grow" />
+        <CopyText text={String(children.props?.children || "")} />
+      </div>
       <pre dir="ltr">{children}</pre>
     </div>
   ),
@@ -125,7 +117,7 @@ export function Message({ item }) {
   const tool = item.type === "commandExecution";
   if (tool || item.type === "fileChange") {
     return (
-      <details className="activity">
+      <details className="activity" data-status={item.status}>
         <summary>
           {tool ? <Terminal /> : <FilePenLine />}
           <span>
@@ -157,6 +149,12 @@ export function Message({ item }) {
   if (!body) return null;
   return (
     <article className={user ? "user" : "agent"}>
+      {!user && (
+        <div className="byline">
+          <Mark />
+          <bdi>Codex</bdi>
+        </div>
+      )}
       <div dir="auto">
         {user ? (
           body
@@ -230,13 +228,15 @@ export function Changes({ project, close, revision }) {
                   <div
                     key={i}
                     className={
-                      l.startsWith("+")
-                        ? "add"
-                        : l.startsWith("-")
-                          ? "remove"
-                          : l.startsWith("@@")
-                            ? "line"
-                            : ""
+                      /^(diff --git |index |--- |[+]{3} )/.test(l)
+                        ? "diff-file"
+                        : l.startsWith("+")
+                          ? "add"
+                          : l.startsWith("-")
+                            ? "remove"
+                            : l.startsWith("@@")
+                              ? "line"
+                              : ""
                     }
                   >
                     {l || " "}

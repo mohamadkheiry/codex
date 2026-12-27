@@ -14,6 +14,8 @@ name='Codex-Studio-'+ver+'-Setup-x64.exe'
 source=r'''
 Unicode true
 !include "MUI2.nsh"
+!define MUI_ICON "..\..\studio.ico"
+!define MUI_UNICON "..\..\studio.ico"
 !define APP "Codex Studio"
 !define DIR "$LOCALAPPDATA\Programs\Codex Studio\@VER@"
 !define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\CodexStudio-@VER@"

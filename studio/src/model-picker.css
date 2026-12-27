@@ -1,6 +1,6 @@
 .actions .popup.service-panel {
-  --accent: light-dark(#0867b9, #8dcaff);
-  --blue: light-dark(#0076e7, #0085f9);
+  --accent: light-dark(#245bd8, #8bbfff);
+  --blue: light-dark(#2372f3, #0085f9);
   width: 15.8125rem;
   padding: 0;
   border: none;
@@ -83,7 +83,7 @@
   padding: 0.4375rem 0.6875rem 0.6875rem;
 }
 .effort-track {
-  background: light-dark(#e3e3e3, #393939);
+  background: light-dark(#e4e9f1, #373e49);
   height: 1.5rem;
   border-radius: 1rem;
   padding: 0 0.8125rem;
@@ -117,7 +117,9 @@
   width: 1.75rem;
   height: 1.75rem;
   background: white;
-  box-shadow: 0 1px 3px #0002;
+  box-shadow:
+    0 2px 6px #0e23433d,
+    0 0 0 1px #0e234309;
 }
 .effort-slider input {
   cursor: pointer;
@@ -182,5 +184,14 @@
   }
   .service-header button {
     min-height: 2.75rem;
+  }
+}
+
+.model-options button[aria-pressed="true"] {
+  background: var(--tint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .model-options button:hover {
+    background: var(--hover);
   }
 }

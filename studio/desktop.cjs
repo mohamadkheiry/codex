@@ -44,13 +44,14 @@ function makeWindow() {
     minWidth: 760,
     minHeight: 520,
     autoHideMenuBar: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#181818" : "#ffffff",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#101318" : "#ffffff",
+    icon: path.join(__dirname, "dist", "studio.png"),
     titleBarStyle: "hidden",
     trafficLightPosition: mac ? { x: 16, y: 17 } : undefined,
     titleBarOverlay: mac
       ? undefined
       : {
-          height: 46,
+          height: 50,
           color: "#00000000",
           symbolColor: nativeTheme.shouldUseDarkColors ? "#dddddd" : "#333333",
         },

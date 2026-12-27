@@ -7,9 +7,15 @@ import {
   X509Certificate,
 } from "node:crypto";
 import { once } from "node:events";
-import { isIPv4 } from "node:net";
+import { createConnection, isIPv4 } from "node:net";
 import { networkInterfaces } from "node:os";
-import { connect, createServer } from "node:tls";
+import {
+  connect,
+  createSecureContext,
+  createServer,
+  TLSSocket,
+} from "node:tls";
+import { relayEndpoint } from "./relay-config.mjs";
 import { promisify } from "node:util";
 import forge from "node-forge";
 
@@ -19,6 +25,8 @@ const HANDSHAKE_MS = 12_000;
 const MAX_FRAME = 512 * 1024;
 const MAX_TEXT = 160 * 1024;
 const MAX_QUEUE = 1024 * 1024;
+const RELAY_ERROR =
+  "Couldn’t link the devices. Check your Internet connection and try again.";
 const generate = promisify(generateKeyPair);
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
@@ -96,13 +104,16 @@ export class PairLink {
   #inviteMs;
   #linkMs;
   #issuing = false;
+  #relay;
 
   // Constructor-only overrides for tests. Never read them from a pairing request.
   constructor({
     allowLoopback = false,
     invitationMs = INVITE_MS,
     sessionMs = LINK_MS,
+    relay = relayEndpoint(),
   } = {}) {
+    this.#relay = relay;
     this.#loopback = allowLoopback === true;
     this.#inviteMs = Math.min(invitationMs, INVITE_MS);
     this.#linkMs = Math.min(sessionMs, LINK_MS);
@@ -110,7 +121,12 @@ export class PairLink {
 
   #drop(s, error) {
     if (s !== this.#session) return;
-    this.#session = { phase: "closed", role: s.role, error };
+    this.#session = {
+      phase: "closed",
+      role: s.role,
+      transport: s.transport,
+      error,
+    };
     clearTimeout(s.timer);
     clearTimeout(s.handshake);
     s.listener?.abort();
@@ -192,11 +208,77 @@ export class PairLink {
     this.#phase(s, "showing", this.#inviteMs);
   }
 
-  #join(s, qr, local) {
+  // Only a random routing identifier precedes the end-to-end TLS stream.
+  // Expiry and cancellation destroy the raw socket even before registration.
+  async #route(s, room) {
+    s.transport = "internet";
+    if (!this.#relay) throw Error();
+    const host = s.role === "host";
+    const raw = (s.raw = createConnection(this.#relay));
+    raw.setNoDelay(true);
+    raw.setKeepAlive(true, 15_000);
+    raw.on("error", () => this.#drop(s, RELAY_ERROR));
+    raw.on("close", () =>
+      this.#drop(s, s.phase === "linked" ? undefined : RELAY_ERROR),
+    );
+    await new Promise((resolve, reject) => {
+      raw.once("close", reject);
+      raw.once("data", (chunk) => {
+        raw.off("close", reject);
+        raw.pause();
+        if (chunk.length === 1 && chunk[0] === (host ? 82 : 80)) resolve();
+        else reject(Error());
+      });
+      raw.write(`CS2 ${host ? "H" : "G"} ${room}\n`, "ascii");
+    });
+    return raw;
+  }
+
+  async #internetHost(s) {
+    s.transport = "internet";
+    if (!this.#relay) throw Error();
+    const credentials = await identity("127.0.0.1");
+    if (!this.#active(s)) return;
+    const room = randomBytes(16).toString("hex");
+    const raw = await this.#route(s, room);
+    if (!this.#active(s)) return;
+    const socket = (s.socket = new TLSSocket(raw, {
+      isServer: true,
+      secureContext: createSecureContext({
+        ...credentials,
+        minVersion: "TLSv1.2",
+      }),
+    }));
+    socket.on("error", () => this.#drop(s, RELAY_ERROR));
+    socket.on("close", () =>
+      this.#drop(s, s.phase === "linked" ? undefined : RELAY_ERROR),
+    );
+    socket.once("secure", () => {
+      if (!this.#active(s)) return;
+      s.handshake = setTimeout(() => this.#drop(s, RELAY_ERROR), HANDSHAKE_MS);
+      this.#watch(s);
+    });
+    const hash = fingerprint(
+      new X509Certificate(credentials.cert).raw,
+    ).toString("hex");
+    s.nonce = randomBytes(16).toString("hex");
+    s.qr = ["cs2", room, hash, s.nonce].join("|");
+    this.#phase(s, "showing", this.#inviteMs);
+  }
+
+  async #join(s, qr, local) {
     const fields =
       typeof qr === "string" && qr.length <= 160 ? qr.split("|") : [];
-    const [version, host, port, hash, nonce] = fields;
-    if (
+    const [version, host, port] = fields;
+    const [hash, nonce] = fields.slice(-2);
+    let target;
+    if (version === "cs2") {
+      s.transport = "internet";
+      if (!/^cs2\|[a-f0-9]{32}\|[a-f0-9]{64}\|[a-f0-9]{32}$/.test(qr))
+        throw Error();
+      target = { socket: await this.#route(s, host) };
+      if (!this.#active(s)) return;
+    } else if (
       fields.length !== 5 ||
       version !== "cs1" ||
       !this.#peer(host, local) ||
@@ -211,13 +293,11 @@ export class PairLink {
         "Use a fresh pairing code from another device on the local network.",
       );
       return;
-    }
+    } else target = { host, port: Number(port), family: 4 };
 
     // The QR authenticates the self-signed leaf. Never send even the hello before this check.
     const socket = connect({
-      host,
-      port: Number(port),
-      family: 4,
+      ...target,
       minVersion: "TLSv1.2",
       rejectUnauthorized: false,
     });
@@ -294,7 +374,7 @@ export class PairLink {
       timingSafeEqual(Buffer.from(msg.nonce), Buffer.from(s.nonce))
     ) {
       clearTimeout(s.handshake);
-      s.listener.abort(); // Stop accepting connections without closing the approved socket.
+      s.listener?.abort(); // Stop accepting LAN connections without closing the approved socket.
       delete s.qr;
       delete s.nonce;
       s.pin = msg.pin;
@@ -341,11 +421,12 @@ export class PairLink {
           if (s.role === "host") {
             this.#issuing = true;
             try {
-              await this.#host(s, b.address, local);
+              if (b.internet === true) await this.#internetHost(s);
+              else await this.#host(s, b.address, local);
             } finally {
               this.#issuing = false;
             }
-          } else this.#join(s, b.qr, local);
+          } else await this.#join(s, b.qr, local);
           break;
         }
         case "allow":
@@ -377,13 +458,20 @@ export class PairLink {
           this.#drop(s, "Unknown pairing action.");
       }
     } catch {
-      this.#drop(s, "Could not start pairing on this network.");
+      this.#drop(
+        s,
+        s.transport === "internet"
+          ? RELAY_ERROR
+          : "Could not start pairing on this network.",
+      );
     }
     s = this.#session;
     const result = {
       phase: s.phase,
       role: s.role,
       addresses: local,
+      internet: Boolean(this.#relay),
+      transport: s.transport || "local",
       incoming: [],
     };
     if (s.phase === "showing") result.qr = s.qr;
