@@ -8,14 +8,17 @@ import {
   Zap,
 } from "lucide-react";
 import "./model-picker.css";
+import { t } from "./strings";
 
 const modelName = (model) => model.name.replace(/^(GPT-[\d.]+)-/i, "$1 ");
 const effortName = (effort) =>
-  effort === "xhigh"
-    ? "Extra High"
-    : effort
-      ? effort[0].toUpperCase() + effort.slice(1)
-      : "Default";
+  t(
+    effort === "xhigh"
+      ? "Extra High"
+      : effort
+        ? effort[0].toUpperCase() + effort.slice(1)
+        : "Default",
+  );
 const isMode = (effort) => ["ultra", "persistent"].includes(effort);
 
 function EffortSlider({ levels, level, onChange }) {
@@ -38,7 +41,7 @@ function EffortSlider({ levels, level, onChange }) {
         max={levels.length - 1}
         step={1}
         value={index}
-        aria-label="Reasoning effort"
+        aria-label={t("Reasoning effort")}
         aria-valuetext={effortName(level)}
         onChange={(event) => onChange(levels[event.target.valueAsNumber])}
       />
@@ -63,16 +66,16 @@ function Panel({
     return (
       <div
         className="popup service-panel model-options"
-        aria-label="Models and modes"
+        aria-label={t("Models and modes")}
         role="group"
       >
         <button className="model-back" onClick={() => choose(false)}>
           <ChevronLeft />
-          Back
+          {t("Back")}
         </button>
         {modes.length > 0 && (
           <>
-            <h3>Additional modes</h3>
+            <h3>{t("Additional modes")}</h3>
             {modes.map((item) => (
               <button
                 key={item}
@@ -88,7 +91,7 @@ function Panel({
             ))}
           </>
         )}
-        <h3>Model</h3>
+        <h3>{t("Model")}</h3>
         {models.map((model) => (
           <button
             key={model.model}
@@ -98,7 +101,7 @@ function Panel({
               choose(false);
             }}
           >
-            <span>{modelName(model)}</span>
+            <span dir="auto">{modelName(model)}</span>
             {active === model && <Check />}
           </button>
         ))}
@@ -108,41 +111,41 @@ function Panel({
     <div
       className="popup service-panel"
       role="group"
-      aria-label="Model settings"
+      aria-label={t("Model settings")}
     >
       <div className="service-header">
         <button
           className="service-speed"
-          aria-label="Fast mode"
+          aria-label={t("Fast mode")}
           aria-pressed={fast}
           disabled={!active.fastTier}
           onClick={onFast}
-          title={
+          title={t(
             !active.fastTier
               ? "Fast mode unavailable for this model"
               : fast
                 ? "Switch to standard speed"
-                : "Enable Fast mode (increased usage)"
-          }
+                : "Enable Fast mode (increased usage)",
+          )}
         >
           <Zap fill={fast ? "currentColor" : "none"} />
         </button>
         <button
           className="service-name"
-          aria-label="Choose model"
+          aria-label={t("Choose model")}
           onClick={() => choose(true)}
         >
           <strong aria-live="polite">{effortName(level)}</strong>
           <span>
-            <span>{modelName(active)}</span>
+            <span dir="auto">{modelName(active)}</span>
             <ChevronRight />
           </span>
         </button>
         <button
           className="service-reset"
           onClick={onReset}
-          aria-label="Reset to CLI defaults"
-          title="Reset model, effort and speed to CLI defaults"
+          aria-label={t("Reset to CLI defaults")}
+          title={t("Reset model, effort and speed to CLI defaults")}
         >
           <RotateCcw />
         </button>
@@ -156,7 +159,7 @@ function Panel({
             )
           }
         >
-          Return to reasoning slider
+          {t("Return to reasoning slider")}
         </button>
       ) : (
         levels.length > 1 && (
@@ -179,16 +182,20 @@ export default function ModelPicker(props) {
     >
       <button
         ref={trigger}
-        title="Model and reasoning"
-        aria-label="Model and reasoning"
+        title={t("Model and reasoning")}
+        aria-label={t("Model and reasoning")}
         aria-expanded={open}
         className="model"
         disabled={!active || busy}
         onClick={toggle}
       >
-        {fast && <Zap className="fast-indicator" aria-label="Fast" />}
-        <span>
-          {active ? modelName(active) : connected ? "Default model" : "Codex"}
+        {fast && <Zap className="fast-indicator" aria-label={t("Fast")} />}
+        <span dir="auto">
+          {active
+            ? modelName(active)
+            : connected
+              ? t("Default model")
+              : "Codex"}
         </span>
         {level && <em>{effortName(level)}</em>}
         <ChevronDown />

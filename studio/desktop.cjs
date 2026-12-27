@@ -14,7 +14,27 @@ app.setName("Codex Studio");
 const file = () =>
   path.join(app.getPath("userData"), "studio-preferences.json");
 let prefs = {};
-const allowed = ["theme", "pinned", "model", "effort", "tier", "projects"];
+const allowed = [
+  "language",
+  "theme",
+  "pinned",
+  "model",
+  "effort",
+  "tier",
+  "projects",
+];
+const nativeLabels = {
+  en: ["Open a local project", "Cannot start Codex Studio"],
+  fa: ["باز کردن پروژهٔ محلی", "اجرای Codex Studio ممکن نیست"],
+  ar: ["فتح مشروع محلي", "تعذّر تشغيل Codex Studio"],
+  tr: ["Yerel proje aç", "Codex Studio başlatılamıyor"],
+  de: ["Lokales Projekt öffnen", "Codex Studio kann nicht gestartet werden"],
+  fr: ["Ouvrir un projet local", "Impossible de démarrer Codex Studio"],
+};
+const labels = () =>
+  Object.hasOwn(nativeLabels, prefs.language)
+    ? nativeLabels[prefs.language]
+    : nativeLabels.en;
 function makeWindow() {
   const mac = process.platform === "darwin";
   win = new BrowserWindow({
@@ -107,7 +127,7 @@ app
       pickFolder: async () => {
         const r = await dialog.showOpenDialog(win, {
           properties: ["openDirectory"],
-          title: "Open a local project",
+          title: labels()[0],
         });
         return r.canceled ? null : r.filePaths[0];
       },
@@ -117,6 +137,11 @@ app
     });
     ipcMain.on("studio:save", (e, key, value) => {
       if (e.sender !== win?.webContents || !allowed.includes(key)) return;
+      if (
+        key === "language" &&
+        (typeof value !== "string" || !Object.hasOwn(nativeLabels, value))
+      )
+        return;
       if (key === "theme" && ["light", "dark", "system"].includes(value)) {
         nativeTheme.themeSource = value;
         if (process.platform !== "darwin")
@@ -136,7 +161,7 @@ app
     });
   })
   .catch((e) => {
-    dialog.showErrorBox("Cannot start Codex Studio", e.message);
+    dialog.showErrorBox(labels()[1], e.message);
     app.quit();
   });
 app.on("window-all-closed", () => {

@@ -16,6 +16,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { api } from "./data";
+import { t } from "./strings";
 export function Mark({ size = 30 }) {
   return (
     <svg
@@ -67,7 +68,7 @@ export function Dialog({ title, close, children }) {
       <div>
         <header>
           <strong>{title}</strong>
-          <Icon title="Close" onClick={close}>
+          <Icon title={t("Close")} onClick={close}>
             <X />
           </Icon>
         </header>
@@ -80,7 +81,7 @@ function CopyText({ text }) {
   const [state, set] = useState(false);
   return (
     <Icon
-      title={state ? "Copied" : "Copy"}
+      title={t(state ? "Copied" : "Copy")}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -96,7 +97,7 @@ function CopyText({ text }) {
   );
 }
 const mdParts = {
-  img: ({ alt }) => <em>{alt || "Image"}</em>,
+  img: ({ alt }) => <em>{alt || t("Image")}</em>,
   a: ({ href, children }) =>
     /^https?:\/\//.test(href) ? (
       <a href={href} target="_blank" rel="noreferrer">
@@ -128,11 +129,18 @@ export function Message({ item }) {
         <summary>
           {tool ? <Terminal /> : <FilePenLine />}
           <span>
-            {tool
-              ? item.command
-              : "Changed " + item.changes.map((x) => x.path).join(", ")}
+            {tool ? (
+              <bdi dir="ltr">{item.command}</bdi>
+            ) : (
+              <>
+                {t("Changed")}{" "}
+                <bdi dir="ltr">
+                  {item.changes.map((x) => x.path).join(", ")}
+                </bdi>
+              </>
+            )}
           </span>
-          <small>{item.status}</small>
+          <small>{t(item.status)}</small>
           <ChevronRight />
         </summary>
         <pre dir="ltr">
@@ -183,39 +191,41 @@ export function Changes({ project, close, revision }) {
     <aside className="review">
       <header>
         <FileDiff />
-        <strong>Changes</strong>
+        <strong>{t("Changes")}</strong>
         <span className="grow" />
-        <Icon title="Refresh changes" onClick={() => update((c) => c + 1)}>
+        <Icon title={t("Refresh changes")} onClick={() => update((c) => c + 1)}>
           <RefreshCw />
         </Icon>
-        <Icon title="Close changes" onClick={close}>
+        <Icon title={t("Close changes")} onClick={close}>
           <PanelRightClose />
         </Icon>
       </header>
       {!project.branch ? (
         <div className="empty">
           <FolderOpen />
-          Open a Git repository to review changes.
+          {t("Open a Git repository to review changes.")}
         </div>
       ) : !data ? (
-        <p>Loading changes…</p>
+        <p>{t("Loading changes…")}</p>
       ) : data.error ? (
-        <p>{data.error}</p>
+        <p dir="auto">{t(data.error)}</p>
       ) : !data.status ? (
         <div className="empty">
           <Check />
-          No changes in {project.branch}
+          <div>
+            {t("No changes in")} <bdi dir="ltr">{project.branch}</bdi>
+          </div>
         </div>
       ) : (
         <>
           <div className="reviewbody">
             <div className="branch">
               <GitBranch />
-              {project.branch}
+              <bdi dir="ltr">{project.branch}</bdi>
             </div>
-            <pre>{data.status}</pre>
+            <pre dir="ltr">{data.status}</pre>
             {data.patch ? (
-              <pre className="diff">
+              <pre className="diff" dir="ltr">
                 {data.patch.split("\n").map((l, i) => (
                   <div
                     key={i}
@@ -234,7 +244,7 @@ export function Changes({ project, close, revision }) {
                 ))}
               </pre>
             ) : (
-              <p>New files have no tracked diff yet.</p>
+              <p>{t("New files have no tracked diff yet.")}</p>
             )}
           </div>
         </>
@@ -247,18 +257,18 @@ export function Approval({ request, answer }) {
     <section className="approval">
       <strong>
         <ShieldCheck />
-        {request.command ? "Allow this command?" : "Allow these changes?"}
+        {t(request.command ? "Allow this command?" : "Allow these changes?")}
       </strong>
       {request.reason && <p dir="auto">{request.reason}</p>}
-      <pre>
+      <pre dir="ltr">
         {[request.cwd, request.command, request.grantRoot]
           .filter(Boolean)
           .join("\n")}
       </pre>
       <footer>
-        <button onClick={() => answer(false)}>Decline</button>
+        <button onClick={() => answer(false)}>{t("Decline")}</button>
         <button className="solid" onClick={() => answer(true)}>
-          Allow once
+          {t("Allow once")}
         </button>
       </footer>
     </section>

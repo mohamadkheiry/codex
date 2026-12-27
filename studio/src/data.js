@@ -1,3 +1,4 @@
+import { t } from "./strings";
 const key = document.querySelector("meta[name=local-session]").content;
 export async function api(action, params = {}, listener) {
   const response = await fetch("/api/" + action, {
@@ -44,13 +45,15 @@ export const save = (name, data) => {
     localStorage.setItem("studio." + name, JSON.stringify(data));
   } catch {}
 };
-export function timeAgo(stamp) {
+export function timeAgo(stamp, language = "en") {
   const minutes = Math.floor((Date.now() / 1000 - stamp) / 60);
-  if (minutes < 1) return "now";
-  if (minutes < 60) return minutes + "m";
-  if (minutes < 1440) return Math.floor(minutes / 60) + "h";
-  if (minutes < 10080) return Math.floor(minutes / 1440) + "d";
-  return new Date(stamp * 1000).toLocaleDateString("en", {
+  if (minutes < 1) return t("now");
+  if (minutes < 60) return minutes.toLocaleString(language) + t("m");
+  if (minutes < 1440)
+    return Math.floor(minutes / 60).toLocaleString(language) + t("h");
+  if (minutes < 10080)
+    return Math.floor(minutes / 1440).toLocaleString(language) + t("d");
+  return new Date(stamp * 1000).toLocaleDateString(language, {
     month: "short",
     day: "numeric",
   });

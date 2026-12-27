@@ -1,3 +1,4 @@
+import "./i18n.js";
 import React, { useEffect, useRef, useState } from "react";
 import { QrCode, Unlink } from "lucide-react";
 import "./qr-lib.js";
@@ -45,6 +46,10 @@ import { api, get, save, label, timeAgo, upsert } from "./data";
 import { Mark, Icon, Dialog, Changes, Message, Approval } from "./views";
 import "./style.css";
 import ModelPicker from "./ModelPicker";
+import { t } from "./strings";
+import { version } from "../package.json";
+
+window.StudioI18n.set(get("language", "en"));
 
 const prompts = [
   [
@@ -70,6 +75,13 @@ const choices = [
 ];
 const mobile = () => window.matchMedia("(max-width: 767px)").matches;
 function App() {
+  const [language, setLanguage] = useState(window.StudioI18n.lang);
+  function changeLanguage(event) {
+    const next = event.target.value;
+    window.StudioI18n.set(next);
+    setLanguage(next);
+    save("language", next);
+  }
   const [project, setProject] = useState({});
   const [projects, setProjects] = useState(() => get("projects", []));
   const [threads, setThreads] = useState([]);
@@ -129,7 +141,7 @@ function App() {
   };
   function linkDevice() {
     window.StudioSession.open({
-      title: title || "New chat",
+      title: title || t("New chat"),
       canHost: connected && !!active && !busy && !loading,
       transport: (b) => window.studioDesktop.pair(b),
       mark: setLinked,
@@ -391,7 +403,7 @@ function App() {
       if (list.length + next.length > 6)
         throw Error("Attach up to six text files.");
       for (const f of list) {
-        if (f.size > 150000) throw Error(f.name + " exceeds 150 KB.");
+        if (f.size > 150000) return setError({ file: f.name });
         const text = await f.text();
         if (text.includes("\0") || text.includes("\uFFFD"))
           throw Error("Attach UTF-8 text files only.");
@@ -469,7 +481,7 @@ function App() {
       el.style.height = "auto";
       el.style.height = Math.min(el.scrollHeight, 175) + "px";
     }
-  }, [text]);
+  }, [text, language]);
   useEffect(() => {
     if (log.current && follow.current)
       log.current.scrollTop = log.current.scrollHeight;
@@ -480,18 +492,21 @@ function App() {
   const pinnedHere = threads.filter((t) => pinned.includes(t.id));
   const tabs = (
     <>
-      <Icon title="Toggle sidebar (Ctrl+B)" onClick={() => expand(!sidebar)}>
+      <Icon
+        title={t("Toggle sidebar (Ctrl+B)")}
+        onClick={() => expand(!sidebar)}
+      >
         <PanelLeft />
       </Icon>
       <Icon
-        title="Back"
+        title={t("Back")}
         disabled={busy || history.index === 0}
         onClick={() => go(history.list[history.index - 1], history.index - 1)}
       >
         <ArrowLeft />
       </Icon>
       <Icon
-        title="Forward"
+        title={t("Forward")}
         disabled={busy || history.index === history.list.length - 1}
         onClick={() => go(history.list[history.index + 1], history.index + 1)}
       >
@@ -499,22 +514,25 @@ function App() {
       </Icon>
     </>
   );
-  const row = (t) => (
-    <div key={t.id} className={"row " + (current === t.id ? "chosen" : "")}>
+  const row = (thread) => (
+    <div
+      key={thread.id}
+      className={"row " + (current === thread.id ? "chosen" : "")}
+    >
       <button
         className="thread"
-        onClick={() => go(t.id)}
+        onClick={() => go(thread.id)}
         disabled={busy}
-        title={t.title}
+        title={thread.title}
       >
-        <bdi>{t.title}</bdi>
-        <small>{timeAgo(t.updated)}</small>
+        <bdi>{thread.title}</bdi>
+        <small>{timeAgo(thread.updated, language)}</small>
       </button>
       <Icon
-        title={pinned.includes(t.id) ? "Unpin chat" : "Pin chat"}
-        onClick={() => togglePin(t.id)}
+        title={t(pinned.includes(thread.id) ? "Unpin chat" : "Pin chat")}
+        onClick={() => togglePin(thread.id)}
       >
-        {pinned.includes(t.id) ? <PinOff /> : <Pin />}
+        {pinned.includes(thread.id) ? <PinOff /> : <Pin />}
       </Icon>
     </div>
   );
@@ -530,7 +548,7 @@ function App() {
         <button
           className="scrim"
           onClick={() => expand(false)}
-          aria-label="Dismiss sidebar"
+          aria-label={t("Dismiss sidebar")}
         />
       )}
       {sidebar && (
@@ -539,11 +557,13 @@ function App() {
           <nav>
             <button onClick={() => go()} disabled={busy}>
               <SquarePen />
-              New chat<kbd>Ctrl N</kbd>
+              {t("New chat")}
+              <kbd dir="ltr">{t("Ctrl")} N</kbd>
             </button>
             <button onClick={() => dialog("search")} disabled={busy}>
               <Search />
-              Search<kbd>Ctrl K</kbd>
+              {t("Search")}
+              <kbd dir="ltr">{t("Ctrl")} K</kbd>
             </button>
             <button
               onClick={() => {
@@ -552,20 +572,20 @@ function App() {
               }}
             >
               <FileDiff />
-              Changes
+              {t("Changes")}
             </button>
           </nav>
           <div className="scroll">
             {pinnedHere.length > 0 && (
               <>
-                <h2>Pinned</h2>
+                <h2>{t("Pinned")}</h2>
                 {pinnedHere.map(row)}
               </>
             )}
             <h2>
-              Projects
+              {t("Projects")}
               <span className="grow" />
-              <Icon title="Open project" onClick={folder} disabled={busy}>
+              <Icon title={t("Open project")} onClick={folder} disabled={busy}>
                 <FolderPlus />
               </Icon>
             </h2>
@@ -578,7 +598,7 @@ function App() {
                       <bdi>{project.name}</bdi>
                     </button>
                     <Icon
-                      title="New chat in project"
+                      title={t("New chat in project")}
                       disabled={busy}
                       onClick={() => go()}
                     >
@@ -595,7 +615,7 @@ function App() {
                             list(cwd, epoch.current, cursor).catch(warn)
                           }
                         >
-                          Show more
+                          {t("Show more")}
                         </button>
                       )}
                       {!threads.length && (
@@ -604,7 +624,7 @@ function App() {
                           disabled={busy}
                           onClick={() => go()}
                         >
-                          New chat
+                          {t("New chat")}
                         </button>
                       )}
                     </div>
@@ -617,7 +637,7 @@ function App() {
                     <bdi>{label(d)}</bdi>
                   </button>
                   <Icon
-                    title="Remove from sidebar"
+                    title={t("Remove from sidebar")}
                     onClick={() =>
                       setProjects((old) => old.filter((x) => x !== d))
                     }
@@ -635,22 +655,22 @@ function App() {
               disabled={!linked && (busy || loading)}
             >
               {linked ? <Unlink color="#3899ff" /> : <QrCode />}
-              {linked ? "Disconnect device" : "Link devices"}
+              {t(linked ? "Disconnect device" : "Link devices")}
             </button>
           )}
           <button className="settings" onClick={() => dialog("settings")}>
             <Settings2 />
-            Settings
+            {t("Settings")}
           </button>
         </aside>
       )}
       <section className="workspace">
         <div className="top">
           {!sidebar && tabs}
-          <bdi>{current ? title || "Chat" : "New chat"}</bdi>
+          <bdi>{current ? title || t("Chat") : t("New chat")}</bdi>
           {current && (
             <Icon
-              title={pinned.includes(current) ? "Unpin chat" : "Pin chat"}
+              title={t(pinned.includes(current) ? "Unpin chat" : "Pin chat")}
               onClick={() => togglePin(current)}
             >
               {pinned.includes(current) ? <PinOff /> : <Pin />}
@@ -659,7 +679,7 @@ function App() {
           <span className="grow" />
           {window.studioDesktop?.pair && (
             <Icon
-              title={linked ? "Disconnect device" : "Link devices"}
+              title={t(linked ? "Disconnect device" : "Link devices")}
               onClick={linkDevice}
               disabled={!linked && (busy || loading)}
             >
@@ -668,9 +688,9 @@ function App() {
           )}
           <button className="open" onClick={folder} disabled={busy}>
             <FolderOpen />
-            Open
+            {t("Open")}
           </button>
-          <Icon title="Review changes" onClick={() => toggle(!panel)}>
+          <Icon title={t("Review changes")} onClick={() => toggle(!panel)}>
             <PanelRight />
           </Icon>
         </div>
@@ -694,11 +714,13 @@ function App() {
                 {(busy || loading) && (
                   <div className="busy">
                     <LoaderCircle />
-                    {loading
-                      ? "Loading chat…"
-                      : requests.length
-                        ? "Waiting for approval"
-                        : "Working…"}
+                    {t(
+                      loading
+                        ? "Loading chat…"
+                        : requests.length
+                          ? "Waiting for approval"
+                          : "Working…",
+                    )}
                   </div>
                 )}
               </div>
@@ -708,27 +730,35 @@ function App() {
             {!current && !items.length && (
               <div className="welcome">
                 <Mark size={39} />
-                <h1>What should we build?</h1>
+                <h1>{t("What should we build?")}</h1>
                 <button
                   className="location"
                   disabled={busy}
                   onClick={() => dialog("switch")}
                 >
                   <FolderGit2 />
-                  <bdi>{project.name || "Choose project"}</bdi>
+                  <bdi>{project.name || t("Choose project")}</bdi>
                   <ChevronDown />
                 </button>
               </div>
             )}
             {error && (
               <div className="notice" role="alert">
-                <div dir="auto">{error}</div>
+                <div dir="auto">
+                  {error.file ? (
+                    <>
+                      <bdi>{error.file}</bdi> {t("exceeds 150 KB.")}
+                    </>
+                  ) : (
+                    t(error)
+                  )}
+                </div>
                 {!busy && (
-                  <Icon title="Reconnect" onClick={() => open(cwd)}>
+                  <Icon title={t("Reconnect")} onClick={() => open(cwd)}>
                     <RefreshCw />
                   </Icon>
                 )}
-                <Icon title="Dismiss" onClick={() => setError("")}>
+                <Icon title={t("Dismiss")} onClick={() => setError("")}>
                   <X />
                 </Icon>
               </div>
@@ -750,7 +780,7 @@ function App() {
                       onClick={() => attach(files.filter((_, k) => k !== i))}
                     >
                       <FileText />
-                      {f.name}
+                      <bdi>{f.name}</bdi>
                       <X />
                     </button>
                   ))}
@@ -758,13 +788,13 @@ function App() {
               )}
               <textarea
                 autoFocus
-                aria-label="Message Codex"
+                aria-label={t("Message Codex")}
                 rows={1}
-                placeholder={
+                placeholder={t(
                   current
                     ? "Ask for follow-up changes"
-                    : "Ask Codex anything, or drop text files here"
-                }
+                    : "Ask Codex anything, or drop text files here",
+                )}
                 dir="auto"
                 value={text}
                 ref={input}
@@ -792,27 +822,27 @@ function App() {
                   }}
                 />
                 <Icon
-                  title="Attach text files"
+                  title={t("Attach text files")}
                   onClick={() => upload.current.click()}
                 >
                   <Plus />
                 </Icon>
                 <div className="control">
                   <button
-                    title="Permissions"
-                    aria-label="Permissions"
+                    title={t("Permissions")}
+                    aria-label={t("Permissions")}
                     onClick={() => menuClick("permissions")}
                     disabled={busy}
                   >
                     {write ? <PencilLine /> : <Shield />}
                     <span className="permission">
-                      {write ? "Workspace write" : "Read only"}
+                      {t(write ? "Workspace write" : "Read only")}
                     </span>
                     <ChevronDown />
                   </button>
                   {menu === "permissions" && (
                     <div className="popup left">
-                      <h3>Permissions</h3>
+                      <h3>{t("Permissions")}</h3>
                       {[
                         [false, "Read only", "Read files and suggest changes."],
                         [
@@ -829,8 +859,8 @@ function App() {
                           }}
                         >
                           <span>
-                            {name}
-                            <small>{note}</small>
+                            {t(name)}
+                            <small>{t(note)}</small>
                           </span>
                           {write === value && <Check />}
                         </button>
@@ -864,7 +894,7 @@ function App() {
                   <button
                     className="send"
                     disabled={!current}
-                    aria-label="Stop"
+                    aria-label={t("Stop")}
                     onClick={() =>
                       api("stop", { id: current, cwd }).catch(warn)
                     }
@@ -874,8 +904,8 @@ function App() {
                 ) : (
                   <button
                     className="send"
-                    title="Send"
-                    aria-label="Send"
+                    title={t("Send")}
+                    aria-label={t("Send")}
                     disabled={!connected || !text.trim() || loading}
                     onClick={submit}
                   >
@@ -891,11 +921,14 @@ function App() {
                 onClick={() => dialog("switch")}
               >
                 <Monitor />
-                Local
+                {t("Local")}
                 <ChevronDown />
               </button>
               {branch && (
-                <button onClick={() => toggle(!panel)} title="View changes">
+                <button
+                  onClick={() => toggle(!panel)}
+                  title={t("View changes")}
+                >
                   <GitBranch />
                   <bdi>{branch}</bdi>
                 </button>
@@ -907,12 +940,12 @@ function App() {
                   <button
                     key={name}
                     onClick={() => {
-                      setText(prompt);
+                      setText(t(prompt));
                       input.current.focus();
                     }}
                   >
                     <Glyph />
-                    {name}
+                    {t(name)}
                   </button>
                 ))}
               </div>
@@ -928,12 +961,13 @@ function App() {
         />
       )}
       {modal === "search" && (
-        <Dialog title="Search chats" close={() => show("")}>
+        <Dialog title={t("Search chats")} close={() => show("")}>
           <div className="find">
             <Search />
             <input
               autoFocus
-              placeholder="Search in this project"
+              placeholder={t("Search in this project")}
+              dir="auto"
               value={query}
               onChange={(e) => filter(e.target.value)}
               onKeyDown={(e) => {
@@ -948,40 +982,42 @@ function App() {
                 <bdi>{t.title}</bdi>
               </button>
             ))}
-            {!matches.length && <p>No matching chats in this project.</p>}
+            {!matches.length && (
+              <p>{t("No matching chats in this project.")}</p>
+            )}
             {cursor && (
               <button
                 onClick={() => list(cwd, epoch.current, cursor).catch(warn)}
               >
-                Load older chats
+                {t("Load older chats")}
               </button>
             )}
           </div>
         </Dialog>
       )}
       {modal === "switch" && (
-        <Dialog title="Choose project" close={() => show("")}>
+        <Dialog title={t("Choose project")} close={() => show("")}>
           <div className="results">
             {projects.map((d) => (
               <button key={d} onClick={() => (d === cwd ? show("") : open(d))}>
                 <Folder />
                 <span>
-                  {label(d)}
-                  <small>{d}</small>
+                  <bdi>{label(d)}</bdi>
+                  <small dir="ltr">{d}</small>
                 </span>
                 {cwd === d && <Check />}
               </button>
             ))}
             <button onClick={folder}>
               <FolderPlus />
-              Open another folder
+              {t("Open another folder")}
             </button>
           </div>
         </Dialog>
       )}
       {modal === "project" && (
-        <Dialog title="Open project" close={() => show("")}>
-          <p>Enter the full path of a local folder you trust.</p>
+        <Dialog title={t("Open project")} close={() => show("")}>
+          <p>{t("Enter the full path of a local folder you trust.")}</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -991,25 +1027,50 @@ function App() {
             <input
               autoFocus
               required
-              aria-label="Folder path"
-              placeholder={cwd || "Folder path"}
+              aria-label={t("Folder path")}
+              dir={path || cwd ? "ltr" : "auto"}
+              placeholder={cwd || t("Folder path")}
               value={path}
               onChange={(e) => setPath(e.target.value)}
             />
             <footer>
               <button type="button" onClick={() => show("")}>
-                Cancel
+                {t("Cancel")}
               </button>
               <button className="solid" disabled={!path.trim()}>
-                Open project
+                {t("Open project")}
               </button>
             </footer>
           </form>
         </Dialog>
       )}
       {modal === "settings" && (
-        <Dialog title="Settings" close={() => show("")}>
-          <h3>Appearance</h3>
+        <Dialog title={t("Settings")} close={() => show("")}>
+          <label className="studio-language" htmlFor="studio-language">
+            <span>
+              {t("Language")}
+              {language !== "en" && (
+                <>
+                  {" / "}
+                  <bdi lang="en">Language</bdi>
+                </>
+              )}
+            </span>
+            <select
+              id="studio-language"
+              value={language}
+              onChange={changeLanguage}
+            >
+              {Object.entries(window.StudioI18n.languages).map(
+                ([code, name]) => (
+                  <option key={code} value={code} lang={code} dir="auto">
+                    {name}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <h3>{t("Appearance")}</h3>
           <div className="choices">
             {choices.map(([id, n, G]) => (
               <button
@@ -1018,20 +1079,23 @@ function App() {
                 onClick={() => setTheme(id)}
               >
                 <G />
-                {n}
+                {t(n)}
               </button>
             ))}
           </div>
-          <h3>Local connection</h3>
+          <h3>{t("Local connection")}</h3>
           <p className="status">
             <span className={connected ? "online" : ""} />
-            {connected ? "Connected to Codex CLI" : "Codex CLI unavailable"}
+            {t(connected ? "Connected to Codex CLI" : "Codex CLI unavailable")}
           </p>
-          <p>{cwd}</p>
+          <p dir="ltr">{cwd}</p>
           <footer>
-            <small>Codex Studio · Independent client · 0.1.2</small>
+            <small>
+              <bdi>Codex Studio</bdi> · {t("Independent client")} ·{" "}
+              <bdi dir="ltr">{version}</bdi>
+            </small>
             <button onClick={() => open(cwd)} disabled={busy}>
-              Reconnect
+              {t("Reconnect")}
             </button>
           </footer>
         </Dialog>

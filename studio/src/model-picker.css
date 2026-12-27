@@ -40,8 +40,13 @@
 }
 @media (pointer: fine) {
   .service-header .service-speed {
-    padding-right: 0.375rem;
+    padding-inline-end: 0.375rem;
   }
+}
+:root[dir="rtl"]
+  .service-panel
+  :is(.lucide-chevron-left, .lucide-chevron-right) {
+  transform: scaleX(-1);
 }
 .service-header .service-speed[aria-pressed="true"],
 .service-header strong {
@@ -71,6 +76,8 @@
   height: 0.6875rem;
 }
 .effort-slider {
+  /* The visual track and the native range input must grow in the same direction. */
+  direction: ltr;
   height: 2.625rem;
   position: relative;
   padding: 0.4375rem 0.6875rem 0.6875rem;
