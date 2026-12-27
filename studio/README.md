@@ -8,9 +8,9 @@ Codex Studio is a community desktop and local web client for the open-source Cod
 
 [Desktop and web releases](https://github.com/mohamadkheiry/codex/releases) · [Android releases](https://github.com/mohamadkheiry/codex-android/releases) · [Project overview](../README.md)
 
-**[Windows installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Local web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
+**[Windows installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Local web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.7.0/Codex-Studio-0.7.0-arm64.apk)
 
-Release notes · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
+Release notes · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.7.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.7.0)
 
 ## Start here
 
@@ -104,9 +104,9 @@ The repository [license](../LICENSE) and [NOTICE](../NOTICE) apply. Vite generat
 
 [نسخه‌های دسکتاپ و وب](https://github.com/mohamadkheiry/codex/releases) · [نسخه‌های اندروید](https://github.com/mohamadkheiry/codex-android/releases) · [معرفی پروژه](../README.md#fa)
 
-**[نصب‌کنندهٔ ویندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لینوکس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [وب محلی](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [فایل APK اندروید (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
+**[نصب‌کنندهٔ ویندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لینوکس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [وب محلی](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [فایل APK اندروید (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.7.0/Codex-Studio-0.7.0-arm64.apk)
 
-توضیحات انتشار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
+توضیحات انتشار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.7.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.7.0)
 
 ### راه‌اندازی
 
@@ -210,9 +210,9 @@ Studio واجهة مستقلة يطوّرها المجتمع لخادم كدكس
 
 [إصدارات سطح المكتب والويب](https://github.com/mohamadkheiry/codex/releases) · [إصدارات أندرويد](https://github.com/mohamadkheiry/codex-android/releases) · [نبذة عن المشروع](../README.md#ar)
 
-**[مثبّت ويندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لينكس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [الويب المحلي](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [ملف APK لأندرويد (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
+**[مثبّت ويندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لينكس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [الويب المحلي](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [ملف APK لأندرويد (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.7.0/Codex-Studio-0.7.0-arm64.apk)
 
-ملاحظات الإصدار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
+ملاحظات الإصدار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.7.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.7.0)
 
 ### بدء الاستخدام
 
@@ -318,9 +318,9 @@ Studio, açık kaynaklı Codex uygulama sunucusuyla çalışan bağımsız bir t
 
 [Masaüstü ve web sürümleri](https://github.com/mohamadkheiry/codex/releases) · [Android sürümleri](https://github.com/mohamadkheiry/codex-android/releases) · [Projeye genel bakış](../README.md#tr)
 
-**[Windows yükleyicisi (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Yerel web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
+**[Windows yükleyicisi (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Yerel web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.7.0/Codex-Studio-0.7.0-arm64.apk)
 
-Sürüm notları · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
+Sürüm notları · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.7.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.7.0)
 
 ### Başlangıç
 
@@ -418,9 +418,9 @@ Studio ist ein unabhängiger Community-Client für den quelloffenen Codex-App-Se
 
 [Desktop- und Webversionen](https://github.com/mohamadkheiry/codex/releases) · [Android-Versionen](https://github.com/mohamadkheiry/codex-android/releases) · [Projektübersicht](../README.md#de)
 
-**[Windows-Installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Lokale Webversion](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android-APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
+**[Windows-Installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Lokale Webversion](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android-APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.7.0/Codex-Studio-0.7.0-arm64.apk)
 
-Versionshinweise · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
+Versionshinweise · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.7.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.7.0)
 
 ### Erste Schritte
 
@@ -518,9 +518,9 @@ Studio est un client communautaire indépendant pour le serveur d’application 
 
 [Versions pour ordinateur et Web](https://github.com/mohamadkheiry/codex/releases) · [Versions Android](https://github.com/mohamadkheiry/codex-android/releases) · [Présentation du projet](../README.md#fr)
 
-**[Programme d’installation Windows (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Web local](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [APK Android (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
+**[Programme d’installation Windows (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Web local](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [APK Android (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.7.0/Codex-Studio-0.7.0-arm64.apk)
 
-Notes de version · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
+Notes de version · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.7.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.7.0)
 
 ### Premiers pas
 
