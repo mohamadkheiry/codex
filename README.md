@@ -1,6 +1,8 @@
-# Codex Studio · community fork
+# Codex Studio (community fork)
 
 This fork adds an independent [local web and desktop client](studio/README.md) for Codex, plus cancellation fixes and regression tests in the [Python SDK](sdk/python) and [TypeScript SDK](sdk/typescript). The upstream CLI and the Studio client are separate programs.
+
+**Pull requests are welcome.** [Read the contribution guide](docs/contributing.md) or [compare your branch](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). Choose **compare across forks** and set the base to `mohamadkheiry/codex` on `main`.
 
 ![Studio in dark mode, with a local project and a new chat](studio/screenshot.png)
 
