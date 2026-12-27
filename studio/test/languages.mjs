@@ -1,12 +1,13 @@
 // Run from studio after npm run build with CHROME_BIN or STUDIO_EXE.
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium, _electron as electron } from "playwright-core";
 import { serve } from "../server.mjs";
 
 const desktop = process.argv.includes("--desktop");
+const { version } = JSON.parse(await readFile("package.json", "utf8"));
 const target = desktop ? "desktop" : "web";
 const base = await mkdtemp(join(tmpdir(), "studio-language-"));
 const out = resolve(process.env.SHOTS || "out/languages");
@@ -74,6 +75,9 @@ try {
     );
     assert.equal(await page.locator("html").getAttribute("dir"), rtl(lang));
     assert.equal(await select.inputValue(), lang);
+    const displayed = page.locator("#studio-version");
+    assert.ok(await displayed.isVisible());
+    assert.equal(await displayed.textContent(), version);
     titles.add(await page.locator("dialog[open] header strong").textContent());
     await shot("settings-" + lang);
     await close();

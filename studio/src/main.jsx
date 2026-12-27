@@ -1092,7 +1092,7 @@ function App() {
           <footer>
             <small>
               <bdi>Codex Studio</bdi> · {t("Independent client")} ·{" "}
-              <bdi dir="ltr">{version}</bdi>
+              {t("Version")} <bdi id="studio-version" dir="ltr">{version}</bdi>
             </small>
             <button onClick={() => open(cwd)} disabled={busy}>
               {t("Reconnect")}

@@ -8,15 +8,15 @@ Codex Studio is a community desktop and local web client for the open-source Cod
 
 [Desktop and web releases](https://github.com/mohamadkheiry/codex/releases) · [Android releases](https://github.com/mohamadkheiry/codex-android/releases) · [Project overview](../README.md)
 
-**[Windows installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Local web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Windows installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Local web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Release notes · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Release notes · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 ## Start here
 
 Install [Codex CLI](https://github.com/openai/codex) and sign in with `codex login` if needed. The client uses your existing local CLI configuration. You can point `CODEX_BIN` at a trusted, absolute Codex executable, including one built from this fork. The client uses CLI authentication. Model weights are not bundled.
 
-- **Windows x64** — Run the `Codex-Studio-0.3.0-Setup-x64.exe` installer for the current user, or extract a portable build and open `Codex Studio.exe`. These independent Windows builds are unsigned.
+- **Windows x64** — Run the `Codex-Studio-0.3.1-Setup-x64.exe` installer for the current user, or extract a portable build and open `Codex Studio.exe`. These independent Windows builds are unsigned.
 - **Linux x64** — Extract the archive while preserving Unix permissions and run `./codex-studio` from the extracted directory. Use a graphical session with support for Electron's sandbox.
 - **Local web** — From the Web-Desktop archive, use Node.js 22.12 or newer and run `node server.mjs "/absolute/path/to/your/project"`. On Windows use a path such as `node server.mjs "D:\Projects\demo"`. Open [the local client](http://127.0.0.1:4317). Stop the process with Ctrl+C. The compiled web app needs no npm install.
 - **macOS and other supported Electron platforms** — In the extracted Web-Desktop directory run `npm ci`, then `npm run desktop`. This uses the local OS and CPU architecture. From a repository checkout run `npm run build` first. Use `npm run pack` from a checkout to create a native package on the target OS. Signing and notarization are separate release steps.
@@ -102,15 +102,15 @@ The repository [license](../LICENSE) and [NOTICE](../NOTICE) apply. Vite generat
 
 [نسخه‌های دسکتاپ و وب](https://github.com/mohamadkheiry/codex/releases) · [نسخه‌های اندروید](https://github.com/mohamadkheiry/codex-android/releases) · [معرفی پروژه](../README.md#fa)
 
-**[نصب‌کنندهٔ ویندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [لینوکس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [وب محلی](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [فایل APK اندروید (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[نصب‌کنندهٔ ویندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لینوکس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [وب محلی](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [فایل APK اندروید (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-توضیحات انتشار · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+توضیحات انتشار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 ### راه‌اندازی
 
 [Codex CLI](https://github.com/openai/codex) را نصب کنید و در صورت نیاز با `codex login` وارد حساب شوید. استودیو از تنظیمات و ورود ابزار خط فرمان استفاده می‌کند. اگر نسخهٔ دیگری از این ابزار را از منبعی مطمئن ساخته‌اید، مسیر کامل فایل اجرایی را در `CODEX_BIN` قرار دهید. وزن‌های مدل همراه برنامه ارائه نمی‌شوند.
 
-- **ویندوز x64** — نصب‌کنندهٔ `Codex-Studio-0.3.0-Setup-x64.exe` را برای کاربر فعلی اجرا کنید. در نسخهٔ قابل حمل، بسته را استخراج و `Codex Studio.exe` را باز کنید. این فایل‌های ویندوز امضای دیجیتال ندارند.
+- **ویندوز x64** — نصب‌کنندهٔ `Codex-Studio-0.3.1-Setup-x64.exe` را برای کاربر فعلی اجرا کنید. در نسخهٔ قابل حمل، بسته را استخراج و `Codex Studio.exe` را باز کنید. این فایل‌های ویندوز امضای دیجیتال ندارند.
 - **لینوکس x64** — بسته را با حفظ مجوزهای لینوکس استخراج کنید و در همان پوشه `./codex-studio` را اجرا کنید. به محیط گرافیکی با پشتیبانی از محیط امن Electron نیاز دارید.
 - **وب محلی** — در پوشهٔ استخراج‌شدهٔ Web-Desktop با Node.js نسخهٔ ۲۲٫۱۲ یا جدیدتر، `node server.mjs "/absolute/path/to/your/project"` را اجرا کنید. در ویندوز می‌توانید از `node server.mjs "D:\Projects\demo"` استفاده کنید. [برنامهٔ محلی](http://127.0.0.1:4317) را باز کنید. برای توقف سرور Ctrl+C را بزنید. بستهٔ ساخته‌شدهٔ وب به نصب وابستگی‌ها با npm نیازی ندارد.
 - **مک و دیگر سیستم‌های پشتیبانی‌شده در Electron** — در پوشهٔ استخراج‌شدهٔ Web-Desktop ابتدا `npm ci` و سپس `npm run desktop` را اجرا کنید. اگر با سورس مخزن کار می‌کنید، پیش از اجرای دسکتاپ `npm run build` را هم اجرا کنید. فرمان `npm run pack` بستهٔ مناسب سیستم‌عامل و معماری رایانه را از سورس می‌سازد. امضا و تأیید رسمی بسته مراحل جداگانه‌ای دارند.
@@ -206,15 +206,15 @@ Studio واجهة مستقلة يطوّرها المجتمع لخادم كدكس
 
 [إصدارات سطح المكتب والويب](https://github.com/mohamadkheiry/codex/releases) · [إصدارات أندرويد](https://github.com/mohamadkheiry/codex-android/releases) · [نبذة عن المشروع](../README.md#ar)
 
-**[مثبّت ويندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [لينكس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [الويب المحلي](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [ملف APK لأندرويد (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[مثبّت ويندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لينكس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [الويب المحلي](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [ملف APK لأندرويد (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-ملاحظات الإصدار · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+ملاحظات الإصدار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 ### بدء الاستخدام
 
 ثبّت [Codex CLI](https://github.com/openai/codex) وسجّل الدخول عند الحاجة باستخدام `codex login`. يستعمل Studio إعدادات الأداة المحلية وبيانات الدخول المسجّلة فيها. لتحديد ملف تنفيذي موثوق، بما في ذلك نسخة بنيتها من هذا المستودع، عيّن مساره المطلق في `CODEX_BIN`. لا تتضمن الحزمة أوزان النموذج.
 
-- **Windows x64** — شغّل `Codex-Studio-0.3.0-Setup-x64.exe` لتثبيت التطبيق للمستخدم الحالي، أو فك ضغط الحزمة المحمولة وافتح `Codex Studio.exe`. لا تحمل حزم ويندوز هذه توقيعًا رقميًا.
+- **Windows x64** — شغّل `Codex-Studio-0.3.1-Setup-x64.exe` لتثبيت التطبيق للمستخدم الحالي، أو فك ضغط الحزمة المحمولة وافتح `Codex Studio.exe`. لا تحمل حزم ويندوز هذه توقيعًا رقميًا.
 - **Linux x64** — فك الضغط مع الحفاظ على أذونات يونكس، ثم شغّل `./codex-studio` من المجلد الناتج ضمن جلسة رسومية تدعم عزل Electron.
 - **الويب المحلي** — من مجلد Web-Desktop بعد فك الضغط شغّل `node server.mjs "/absolute/path/to/your/project"` باستخدام Node.js بالإصدار 22.12 أو أحدث. على ويندوز استعمل مثلًا `node server.mjs "D:\Projects\demo"`. افتح [التطبيق المحلي](http://127.0.0.1:4317). أوقف الخادم باستخدام Ctrl+C. لا تتطلب نسخة الويب الجاهزة تثبيت حزم npm.
 - **macOS والمنصات الأخرى التي يدعمها Electron** — في مجلد Web-Desktop شغّل `npm ci` ثم `npm run desktop`. عند العمل من المصدر، شغّل `npm run build` قبل تشغيل التطبيق. ينشئ `npm run pack` حزمة تناسب نظام التشغيل والمعالج على جهاز البناء. التوقيع وتوثيق الحزمة مرحلتان منفصلتان.
@@ -312,15 +312,15 @@ Studio, açık kaynaklı Codex uygulama sunucusuyla çalışan bağımsız bir t
 
 [Masaüstü ve web sürümleri](https://github.com/mohamadkheiry/codex/releases) · [Android sürümleri](https://github.com/mohamadkheiry/codex-android/releases) · [Projeye genel bakış](../README.md#tr)
 
-**[Windows yükleyicisi (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Yerel web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Windows yükleyicisi (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Yerel web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Sürüm notları · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Sürüm notları · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 ### Başlangıç
 
 [Codex CLI](https://github.com/openai/codex) kurun, gerekiyorsa `codex login` ile oturum açın. Studio CLI’ın yerel ayarlarını ve oturumunu kullanır. Bu çataldan derlediğiniz sürüm dâhil, güvendiğiniz bir çalıştırılabilir dosyanın tam yolunu `CODEX_BIN` ile belirtebilirsiniz. Model ağırlıkları pakete dâhil değildir.
 
-- **Windows x64** — Geçerli kullanıcı için `Codex-Studio-0.3.0-Setup-x64.exe` yükleyicisini çalıştırın veya taşınabilir paketi çıkarıp `Codex Studio.exe` dosyasını açın. Bu Windows paketlerinin dijital imzası yoktur.
+- **Windows x64** — Geçerli kullanıcı için `Codex-Studio-0.3.1-Setup-x64.exe` yükleyicisini çalıştırın veya taşınabilir paketi çıkarıp `Codex Studio.exe` dosyasını açın. Bu Windows paketlerinin dijital imzası yoktur.
 - **Linux x64** — Unix izinlerini koruyarak arşivi çıkarın. Çıkan dizinde `./codex-studio` komutunu çalıştırın. Electron’un korumalı alanını destekleyen grafik oturum kullanın.
 - **Yerel web** — Çıkardığınız Web-Desktop dizininde Node.js 22.12 veya üzeriyle `node server.mjs "/absolute/path/to/your/project"` komutunu çalıştırın. Windows’ta örneğin `node server.mjs "D:\Projects\demo"` kullanın. [Yerel uygulamayı](http://127.0.0.1:4317) açın. Sunucuyu Ctrl+C ile durdurun. Derlenmiş web uygulaması npm kurulumu gerektirmez.
 - **macOS ve Electron’un desteklediği diğer platformlar** — Web-Desktop dizininde `npm ci` ve ardından `npm run desktop` çalıştırın. Kaynak koddan çalıştırırken masaüstü uygulamasını başlatmadan önce `npm run build` kullanın. Hedef sistemde `npm run pack` komutu yerel işletim sistemi ve işlemci için bir paket üretir. İmzalama ve Apple onayı ayrı işlemlerdir.
@@ -410,15 +410,15 @@ Studio ist ein unabhängiger Community-Client für den quelloffenen Codex-App-Se
 
 [Desktop- und Webversionen](https://github.com/mohamadkheiry/codex/releases) · [Android-Versionen](https://github.com/mohamadkheiry/codex-android/releases) · [Projektübersicht](../README.md#de)
 
-**[Windows-Installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Lokale Webversion](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [Android-APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Windows-Installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Lokale Webversion](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android-APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Versionshinweise · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Versionshinweise · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 ### Erste Schritte
 
 Installiere [Codex CLI](https://github.com/openai/codex) und melde dich bei Bedarf mit `codex login` an. Studio verwendet die vorhandenen lokalen Einstellungen und die CLI-Anmeldung. Über `CODEX_BIN` kannst du den absoluten Pfad zu einer vertrauenswürdigen ausführbaren Datei angeben, auch zu einer aus diesem Fork erstellten Version. Das Paket enthält keine Modellgewichte.
 
-- **Windows x64** — Starte `Codex-Studio-0.3.0-Setup-x64.exe` für das aktuelle Benutzerkonto oder entpacke die portable Version und öffne `Codex Studio.exe`. Die Windows-Pakete sind unsigniert.
+- **Windows x64** — Starte `Codex-Studio-0.3.1-Setup-x64.exe` für das aktuelle Benutzerkonto oder entpacke die portable Version und öffne `Codex Studio.exe`. Die Windows-Pakete sind unsigniert.
 - **Linux x64** — Entpacke das Archiv unter Beibehaltung der Unix-Dateirechte und starte im entpackten Verzeichnis `./codex-studio`. Die grafische Sitzung muss die Electron-Sandbox unterstützen.
 - **Lokale Webversion** — Führe im entpackten Web-Desktop-Verzeichnis mit Node.js ab 22.12 den Befehl `node server.mjs "/absolute/path/to/your/project"` aus. Unter Windows geht zum Beispiel `node server.mjs "D:\Projects\demo"`. Öffne die [lokale Web-App](http://127.0.0.1:4317). Mit Strg+C beendest du den Server. Für die fertige Web-App ist keine npm-Installation nötig.
 - **macOS und weitere Electron-Plattformen** — Führe im entpackten Web-Desktop-Verzeichnis `npm ci` und anschließend `npm run desktop` aus. Bei einem Checkout aus dem Repository führe vor dem Start auch `npm run build` aus. Mit `npm run pack` erstellst du ein Paket für Betriebssystem und Prozessor des Zielrechners. Signierung und Beglaubigung sind separate Schritte.
@@ -508,15 +508,15 @@ Studio est un client communautaire indépendant pour le serveur d’application 
 
 [Versions pour ordinateur et Web](https://github.com/mohamadkheiry/codex/releases) · [Versions Android](https://github.com/mohamadkheiry/codex-android/releases) · [Présentation du projet](../README.md#fr)
 
-**[Programme d’installation Windows (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Web local](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [APK Android (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Programme d’installation Windows (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Web local](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [APK Android (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Notes de version · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Notes de version · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 ### Premiers pas
 
 Installez [Codex CLI](https://github.com/openai/codex) et, si nécessaire, connectez-vous avec `codex login`. Studio reprend la configuration locale et l’authentification de la CLI. Vous pouvez définir `CODEX_BIN` avec le chemin absolu d’un exécutable de confiance, y compris celui compilé depuis ce dépôt. Les poids des modèles ne sont pas inclus.
 
-- **Windows x64** — Exécutez `Codex-Studio-0.3.0-Setup-x64.exe` pour le compte actuel ou décompressez la version portable et ouvrez `Codex Studio.exe`. Les versions Windows ne sont pas signées.
+- **Windows x64** — Exécutez `Codex-Studio-0.3.1-Setup-x64.exe` pour le compte actuel ou décompressez la version portable et ouvrez `Codex Studio.exe`. Les versions Windows ne sont pas signées.
 - **Linux x64** — Extrayez l’archive en préservant les droits Unix, puis lancez `./codex-studio` depuis le dossier obtenu. Utilisez une session graphique qui prend en charge le bac à sable d’Electron.
 - **Web local** — Dans le dossier Web-Desktop décompressé, exécutez `node server.mjs "/absolute/path/to/your/project"` avec Node.js 22.12 ou ultérieur. Sous Windows, utilisez par exemple `node server.mjs "D:\Projects\demo"`. Ouvrez [l’application locale](http://127.0.0.1:4317). Arrêtez le serveur avec Ctrl+C. La version Web déjà compilée ne nécessite aucune installation via npm.
 - **macOS et autres plateformes prises en charge par Electron** — Dans le dossier Web-Desktop décompressé, exécutez `npm ci`, puis `npm run desktop`. Si vous travaillez depuis les sources, exécutez aussi `npm run build` avant de démarrer. Sur la machine cible, `npm run pack` crée un paquet adapté au système et au processeur. La signature et la notarisation sont des étapes distinctes.

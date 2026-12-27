@@ -4,6 +4,9 @@ import { join, delimiter, isAbsolute } from "node:path";
 import { createInterface } from "node:readline";
 import { EventEmitter } from "node:events";
 import { homedir } from "node:os";
+import { createRequire } from "node:module";
+
+const { version } = createRequire(import.meta.url)("./package.json");
 
 export function cliPath() {
   const win = process.platform === "win32";
@@ -92,7 +95,7 @@ export class Client extends EventEmitter {
       clientInfo: {
         name: "codex_studio_local",
         title: "Studio",
-          version: "0.3.0",
+        version,
       },
       capabilities: { experimentalApi: false },
     }).then((result) => {

@@ -18,6 +18,12 @@ Unicode true
 !define DIR "$LOCALAPPDATA\Programs\Codex Studio\@VER@"
 !define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\CodexStudio-@VER@"
 Name "Codex Studio @VER@"
+VIProductVersion "@VER@.0"
+VIAddVersionKey /LANG=1033 "ProductName" "Codex Studio"
+VIAddVersionKey /LANG=1033 "ProductVersion" "@VER@"
+VIAddVersionKey /LANG=1033 "FileVersion" "@VER@"
+VIAddVersionKey /LANG=1033 "FileDescription" "Codex Studio Setup"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "Copyright (c) Codex Studio contributors"
 OutFile "@NAME@"
 InstallDir "$LOCALAPPDATA\Programs\Codex Studio\@VER@"
 RequestExecutionLevel user

@@ -8,9 +8,9 @@ This fork adds an independent [local web and desktop client](studio/README.md) f
 
 [Desktop and web releases](https://github.com/mohamadkheiry/codex/releases) · [Android project](https://github.com/mohamadkheiry/codex-android) · [Android releases](https://github.com/mohamadkheiry/codex-android/releases)
 
-**[Windows installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Local web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Windows installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Local web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Release notes · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Release notes · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 **Pull requests are welcome.** [Read the contribution guide](docs/contributing.md) or [compare your branch](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). Choose **compare across forks** and set the base to `mohamadkheiry/codex` on `main`.
 
@@ -139,9 +139,9 @@ This repository is licensed under the [Apache-2.0 License](LICENSE).
 
 [نسخه‌های دسکتاپ و وب](https://github.com/mohamadkheiry/codex/releases) · [پروژهٔ اندروید](https://github.com/mohamadkheiry/codex-android#fa) · [نسخه‌های اندروید](https://github.com/mohamadkheiry/codex-android/releases)
 
-**[نصب‌کنندهٔ ویندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [لینوکس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [وب محلی](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [فایل APK اندروید (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[نصب‌کنندهٔ ویندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لینوکس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [وب محلی](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [فایل APK اندروید (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-توضیحات انتشار · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+توضیحات انتشار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 برای مشارکت، [راهنما](docs/contributing.md) را بخوانید یا [شاخهٔ خود را مقایسه کنید](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). در گیت‌هاب **compare across forks** را انتخاب کنید. مقصد درخواست ادغام باید شاخهٔ `main` در مخزن `mohamadkheiry/codex` باشد.
 
@@ -283,9 +283,9 @@ brew install --cask codex
 
 [إصدارات سطح المكتب والويب](https://github.com/mohamadkheiry/codex/releases) · [مشروع أندرويد](https://github.com/mohamadkheiry/codex-android#ar) · [إصدارات أندرويد](https://github.com/mohamadkheiry/codex-android/releases)
 
-**[مثبّت ويندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [لينكس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [الويب المحلي](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [ملف APK لأندرويد (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[مثبّت ويندوز x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [لينكس x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [الويب المحلي](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [ملف APK لأندرويد (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-ملاحظات الإصدار · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+ملاحظات الإصدار · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 نرحّب بطلبات الدمج. اقرأ [دليل المساهمة](docs/contributing.md) أو [قارِن فرعك](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). اختر **compare across forks** واجعل الوجهة فرع `main` في مستودع `mohamadkheiry/codex`.
 
@@ -420,9 +420,9 @@ Bu çatal Codex’e [yerel web ve masaüstü istemcisi](studio/README.md#tr) ekl
 
 [Masaüstü ve web sürümleri](https://github.com/mohamadkheiry/codex/releases) · [Android projesi](https://github.com/mohamadkheiry/codex-android#tr) · [Android sürümleri](https://github.com/mohamadkheiry/codex-android/releases)
 
-**[Windows yükleyicisi (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Yerel web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Windows yükleyicisi (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Yerel web](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Sürüm notları · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Sürüm notları · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 Katkılarınızı bekliyoruz. [Katkı kılavuzunu](docs/contributing.md) okuyun veya [dalınızı karşılaştırın](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). **compare across forks** seçeneğiyle hedef olarak `mohamadkheiry/codex` deposunun `main` dalını seçin.
 
@@ -529,9 +529,9 @@ Dieser Fork ergänzt Codex um einen [lokalen Web- und Desktop-Client](studio/REA
 
 [Desktop- und Webversionen](https://github.com/mohamadkheiry/codex/releases) · [Android-Projekt](https://github.com/mohamadkheiry/codex-android#de) · [Android-Versionen](https://github.com/mohamadkheiry/codex-android/releases)
 
-**[Windows-Installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Lokale Webversion](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [Android-APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Windows-Installer (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Lokale Webversion](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [Android-APK (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Versionshinweise · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Versionshinweise · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 Pull Requests sind willkommen. Lies den [Leitfaden](docs/contributing.md) oder [vergleiche deinen Branch](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). Wähle **compare across forks** und als Ziel den Branch `main` im Repository `mohamadkheiry/codex`.
 
@@ -638,9 +638,9 @@ Cette branche ajoute [un client local pour ordinateur et navigateur](studio/READ
 
 [Versions pour ordinateur et Web](https://github.com/mohamadkheiry/codex/releases) · [Projet Android](https://github.com/mohamadkheiry/codex-android#fr) · [Versions Android](https://github.com/mohamadkheiry/codex-android/releases)
 
-**[Programme d’installation Windows (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-0.3.0-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Linux-0.3.0-x64.zip) · [Web local](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.0/Codex-Studio-Web-0.3.0.zip) · [APK Android (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.0/Codex-Android-arm64.apk)
+**[Programme d’installation Windows (x64)](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-0.3.1-Setup-x64.exe)** · [Linux x64](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Linux-0.3.1-x64.zip) · [Web local](https://github.com/mohamadkheiry/codex/releases/download/studio-v0.3.1/Codex-Studio-Web-0.3.1.zip) · [APK Android (ARM64)](https://github.com/mohamadkheiry/codex-android/releases/download/v0.4.1/Codex-Android-arm64.apk)
 
-Notes de version · [Studio 0.3.0](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.0) · [Android 0.4.0](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.0)
+Notes de version · [Studio 0.3.1](https://github.com/mohamadkheiry/codex/releases/tag/studio-v0.3.1) · [Android 0.4.1](https://github.com/mohamadkheiry/codex-android/releases/tag/v0.4.1)
 
 Les demandes de fusion sont les bienvenues. Lisez le [guide de contribution](docs/contributing.md) ou [comparez votre branche](https://github.com/mohamadkheiry/codex/compare/main...main?expand=1). Choisissez **compare across forks** puis la branche `main` du dépôt `mohamadkheiry/codex` comme destination.
 

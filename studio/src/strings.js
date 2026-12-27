@@ -1,6 +1,13 @@
 // Keys are interface strings only. Keep chat text, file contents, project
 // names and server-provided model names out of this catalog.
 const messages = {
+  "Version": {
+    fa: "نسخه",
+    ar: "الإصدار",
+    tr: "Sürüm",
+    de: "Version",
+    fr: "Version",
+  },
   "Language": {
     fa: "زبان",
     ar: "اللغة",
