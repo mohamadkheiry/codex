@@ -16,6 +16,14 @@ const errors = [];
 const languages = ["en", "fa", "ar", "tr", "de", "fr"];
 const rtl = (lang) => (lang === "fa" || lang === "ar" ? "rtl" : "ltr");
 let host, browser, app, page;
+// A failure can leave the pairing dialog open, even outside a QR test.
+const shot = (id) =>
+  page.screenshot({
+    path: join(out, target + "-" + id + ".png"),
+    animations: "disabled",
+    mask: [page.locator("#cslink-address, #cslink-qr, #cslink-pin, .studio-pair-modal video")],
+    maskColor: "#697385",
+  });
 try {
   delete process.env.OPENAI_API_KEY;
   delete process.env.CODEX_API_KEY;
@@ -46,11 +54,6 @@ try {
   }
   page.on("pageerror", (err) => errors.push(err.message));
   page.setDefaultTimeout(75000);
-  const shot = (id) =>
-    page.screenshot({
-      path: join(out, target + "-" + id + ".png"),
-      animations: "disabled",
-    });
   const settings = page.locator("aside button.settings").last();
   const field = page.locator("textarea").first();
   const select = page.locator("#studio-language");
@@ -133,9 +136,7 @@ try {
   assert.deepEqual(errors, []);
 } catch (e) {
   if (page && !page.isClosed())
-    await page
-      .screenshot({ path: join(out, target + "-failure.png") })
-      .catch(() => {});
+    await shot("failure").catch(() => {});
   throw e;
 } finally {
   if (app) await app.close();
