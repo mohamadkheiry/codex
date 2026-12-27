@@ -6,12 +6,22 @@ An independent desktop and local web client for the open-source Codex app server
 
 Install [Codex CLI](https://github.com/openai/codex) and sign in with `codex login` if needed. The client uses your existing local CLI configuration. You can point `CODEX_BIN` at a trusted, absolute Codex executable, including one built from this fork. This client has no account sign-in form and does not bundle model weights.
 
-- **Windows x64** — Extract the full archive and open `Codex Studio.exe`. The portable build is unsigned.
+- **Windows x64** — Run `Codex-Studio-0.2.0-Setup-x64.exe` to install for the current user, or extract a portable build and open `Codex Studio.exe`. These independent Windows builds are unsigned.
 - **Linux x64** — Extract the archive while preserving Unix permissions and run `./codex-studio` from the extracted directory. Use a graphical session with support for Electron's sandbox.
 - **Local web** — From the Web-Desktop archive, use Node.js 22.12 or newer and run `node server.mjs "/absolute/path/to/your/project"`. On Windows use a path such as `node server.mjs "D:\Projects\demo"`. Open [the local client](http://127.0.0.1:4317). Stop the process with Ctrl+C. The compiled web app needs no npm install.
 - **macOS and other supported Electron platforms** — In the extracted Web-Desktop directory run `npm ci`, then `npm run desktop`. This uses the local OS and CPU architecture. From a repository checkout run `npm run build` first. Use `npm run pack` from a checkout to create a native package on the target OS. Signing and notarization are separate release steps.
 
 The desktop client opens the last project or a dedicated Codex Studio folder in Documents. Use **Open** to choose another folder. Set `STUDIO_ROOT` to choose a startup directory. The web server's default when started in the repository is the parent of the studio folder. We recommend specifying a project path explicitly.
+
+## [Link a chat to Android](LINK-DEVICES.md)
+
+In the desktop app, choose **Link devices** to display a QR code or scan one from another device. This opens a temporary connection on the selected private network interface. Pairing is separate from the loopback HTTP server. The host reviews and approves each guest prompt.
+
+To package the Windows installer on Windows x64, run `npm run pack`, then `python setup.py` with Python 3.11+ and NSIS 3 on PATH. You can also set `MAKENSIS` to its executable path. The installer targets a version-specific folder under the current user's Programs directory.
+
+### Pairing tests
+
+Run `npm test` in the studio directory. After `npm run build`, set `CHROME_BIN` to Chromium and `STUDIO_ANDROID` to the Android source root. Run `node test/link-ui.mjs` to test the two renderers against a test provider and loopback TLS. Set `STUDIO_EXE` to a packaged binary and run `node test/link-ui.mjs --desktop` to check Electron's IPC, QR display and virtual camera. Use a disposable machine or test profile for UI tests.
 
 ## Working in Studio
 

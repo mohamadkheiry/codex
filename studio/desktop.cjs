@@ -9,7 +9,7 @@ const {
 const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
-let server, win;
+let server, win, pairing;
 app.setName("Codex Studio");
 const file = () =>
   path.join(app.getPath("userData"), "studio-preferences.json");
@@ -43,10 +43,15 @@ function makeWindow() {
   });
   win.setMenu(null);
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("did-start-navigation", (_e, _url, _inPlace, main) => {
+    if (main) pairing?.close();
+  });
+  win.webContents.on("render-process-gone", () => pairing?.close());
   win.webContents.on("will-navigate", (e, url) => {
     if (url !== server.origin + "/") e.preventDefault();
   });
   win.on("closed", () => {
+    pairing?.close();
     win = null;
   });
   win.loadURL(server.origin);
@@ -59,10 +64,35 @@ app
     } catch {}
     if (["light", "dark", "system"].includes(prefs.theme))
       nativeTheme.themeSource = prefs.theme;
-    session.defaultSession.setPermissionRequestHandler((wc, permission, done) =>
-      done(false),
+    const trusted = (wc) =>
+      !!win && wc === win.webContents && wc.getURL() === server.origin + "/";
+    session.defaultSession.setPermissionRequestHandler(
+      (wc, permission, done, details) => {
+        done(
+          trusted(wc) &&
+            permission === "media" &&
+            details.isMainFrame !== false &&
+            details.mediaTypes?.length === 1 &&
+            details.mediaTypes[0] === "video",
+        );
+      },
     );
-    session.defaultSession.setPermissionCheckHandler(() => false);
+    session.defaultSession.setPermissionCheckHandler(
+      (wc, permission, origin, details) =>
+        trusted(wc) &&
+        origin === server.origin &&
+        permission === "media" &&
+        details.mediaType === "video",
+    );
+    const { PairLink } = app.isPackaged
+      ? require("./pair-bundle.cjs")
+      : await import(pathToFileURL(path.join(__dirname, "pair.mjs")).href);
+    pairing = new PairLink();
+    ipcMain.handle("studio:pair", async (e, body) => {
+      if (!trusted(e.sender) || e.senderFrame !== win.webContents.mainFrame)
+        throw Error("Pairing requires the Studio window.");
+      return pairing.action(body);
+    });
     const { serve } = await import(
       pathToFileURL(path.join(__dirname, "server.mjs")).href
     );
@@ -112,4 +142,7 @@ app
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
-app.on("before-quit", () => server?.close());
+app.on("before-quit", () => {
+  pairing?.close();
+  server?.close();
+});

@@ -2,12 +2,25 @@ import { packager } from "@electron/packager";
 import { cp, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { build } from "esbuild";
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const stage = await mkdtemp(join(tmpdir(), "codex-studio-build-"));
 try {
+  await build({
+    entryPoints: ["pair.mjs"],
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    outfile: join(stage, "pair-bundle.cjs"),
+  });
+  await cp(
+    "node_modules/node-forge/LICENSE",
+    join(stage, "NODE-FORGE-LICENSE"),
+  );
   for (const f of [
     "desktop.cjs",
     "preload.cjs",
+    "QR-LICENSES.txt",
     "dist",
     "server.mjs",
     "rpc.mjs",

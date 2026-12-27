@@ -1,4 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
+import { QrCode, Unlink } from "lucide-react";
+import "./qr-lib.js";
+import "./link-ui.js";
+import "./session-link.js";
+import "./link-ui.css";
+import "./session-link.css";
 import { createRoot } from "react-dom/client";
 import {
   PanelLeft,
@@ -106,6 +112,47 @@ function App() {
   const level = active?.efforts.includes(effort) ? effort : active?.effort;
   const fast = !!active?.fastTier && (tier ? tier === "fast" : active.fast);
   const title = threads.find((t) => t.id === current)?.title;
+  const [linked, setLinked] = useState(false);
+  const linkRef = useRef();
+  linkRef.current = {
+    submit,
+    items,
+    ready:
+      connected &&
+      !!active &&
+      !busy &&
+      !loading &&
+      !modal &&
+      !requests.length &&
+      !text &&
+      !files.length,
+  };
+  function linkDevice() {
+    window.StudioSession.open({
+      title: title || "New chat",
+      canHost: connected && !!active && !busy && !loading,
+      transport: (b) => window.studioDesktop.pair(b),
+      mark: setLinked,
+      available: () => linkRef.current.ready,
+      submit: (t) => linkRef.current.submit(t),
+      snapshot: () =>
+        linkRef.current.items.flatMap((m) => {
+          if (m.type === "userMessage")
+            return [
+              {
+                role: "user",
+                text: (m.content || [])
+                  .filter((c) => c.type === "text")
+                  .map((c) => c.text)
+                  .join("\n"),
+              },
+            ];
+          if (m.type === "agentMessage")
+            return [{ role: "assistant", text: m.text }];
+          return [];
+        }),
+    });
+  }
   const { cwd, branch } = project;
   const warn = (e) => setError(e.message || String(e));
   function dialog(name) {
@@ -118,6 +165,7 @@ function App() {
     pop((v) => (v === name ? "" : name));
   }
   function clear() {
+    window.StudioSession.stop();
     setItems([]);
     select(null);
     setText("");
@@ -220,10 +268,11 @@ function App() {
       if (r === readId.current) setLoading(false);
     }
   }
-  async function submit() {
-    if (!connected || busy || loading || !text.trim()) return;
+  async function submit(remote) {
+    const entry = typeof remote === "string" ? remote : text;
+    if (!connected || busy || loading || !entry.trim()) return;
     const body =
-      text.trim() +
+      entry.trim() +
       files
         .map((f) => "\n\n--- Attached text file: " + f.name + " ---\n" + f.text)
         .join("");
@@ -244,6 +293,9 @@ function App() {
       content: [{ type: "text", text: body }],
     };
     setItems((items) => [...items, user]);
+    window.StudioSession.relay("user", entry.trim());
+    const replies = new Map();
+    let failed = false;
     try {
       await api(
         "send",
@@ -275,6 +327,14 @@ function App() {
             ]);
           }
           if (event.type === "delta")
+            replies.set(event.id, (replies.get(event.id) || "") + event.text);
+          if (
+            event.type === "item" &&
+            event.item.type === "agentMessage" &&
+            event.item.text
+          )
+            replies.set(event.item.id, event.item.text);
+          if (event.type === "delta")
             setItems((old) =>
               upsert(old, {
                 type: "agentMessage",
@@ -287,10 +347,14 @@ function App() {
           if (event.type === "approval") queue((old) => [...old, event]);
           if (event.type === "resolved")
             queue((old) => old.filter((r) => r.id !== event.id));
-          if (event.type === "done" && event.error) setError(event.error);
+          if (event.type === "done" && event.error) {
+            failed = true;
+            setError(event.error);
+          }
         },
       );
     } catch (e) {
+      failed = true;
       if (!id) {
         setText(prevText);
         attach(prevFiles);
@@ -298,6 +362,14 @@ function App() {
       }
       warn(e);
     } finally {
+      for (const reply of replies.values())
+        window.StudioSession.relay("assistant", reply);
+      window.StudioSession.relay(
+        failed ? "error" : "status",
+        failed
+          ? "The host could not complete this request. Check the host."
+          : "Ready",
+      );
       queue([]);
       setBusy(false);
       rev((n) => n + 1);
@@ -357,6 +429,10 @@ function App() {
   }, []);
   useEffect(() => {
     const key = (e) => {
+      if (
+        document.querySelector("#cslink-dialog[open],.studio-pair-modal[open]")
+      )
+        return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (!busy) dialog("search");
@@ -552,6 +628,16 @@ function App() {
               ),
             )}
           </div>
+          {window.studioDesktop?.pair && (
+            <button
+              className="settings"
+              onClick={linkDevice}
+              disabled={!linked && (busy || loading)}
+            >
+              {linked ? <Unlink color="#3899ff" /> : <QrCode />}
+              {linked ? "Disconnect device" : "Link devices"}
+            </button>
+          )}
           <button className="settings" onClick={() => dialog("settings")}>
             <Settings2 />
             Settings
@@ -571,6 +657,15 @@ function App() {
             </Icon>
           )}
           <span className="grow" />
+          {window.studioDesktop?.pair && (
+            <Icon
+              title={linked ? "Disconnect device" : "Link devices"}
+              onClick={linkDevice}
+              disabled={!linked && (busy || loading)}
+            >
+              {linked ? <Unlink color="#3899ff" /> : <QrCode />}
+            </Icon>
+          )}
           <button className="open" onClick={folder} disabled={busy}>
             <FolderOpen />
             Open

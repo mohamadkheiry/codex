@@ -92,7 +92,7 @@ export class Client extends EventEmitter {
       clientInfo: {
         name: "codex_studio_local",
         title: "Studio",
-        version: "0.1.2",
+          version: "0.2.0",
       },
       capabilities: { experimentalApi: false },
     }).then((result) => {
