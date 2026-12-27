@@ -1,0 +1,266 @@
+import React, { useEffect, useRef, useState } from "react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import {
+  Check,
+  Copy,
+  FilePenLine,
+  Terminal,
+  X,
+  GitBranch,
+  RefreshCw,
+  FileDiff,
+  ShieldCheck,
+  PanelRightClose,
+  ChevronRight,
+  FolderOpen,
+} from "lucide-react";
+import { api } from "./data";
+export function Mark({ size = 30 }) {
+  return (
+    <svg
+      className="mark"
+      width={size}
+      height={size}
+      viewBox="0 0 42 38"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.8"
+      aria-hidden="true"
+    >
+      <path d="M22 32h7a10 10 0 0 0 3-19.6 13 13 0 0 0-24 2A9.2 9.2 0 0 0 11 32h2" />
+      <path d="m13.5 15 5 5-5 5M23 25h5" />
+    </svg>
+  );
+}
+export function Icon({ title, children, ...rest }) {
+  return (
+    <button
+      type="button"
+      className="icon"
+      title={title}
+      aria-label={title}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+export function Dialog({ title, close, children }) {
+  const ref = useRef();
+  useEffect(() => {
+    const el = ref.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div>
+        <header>
+          <strong>{title}</strong>
+          <Icon title="Close" onClick={close}>
+            <X />
+          </Icon>
+        </header>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function CopyText({ text }) {
+  const [state, set] = useState(false);
+  return (
+    <Icon
+      title={state ? "Copied" : "Copy"}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          set(true);
+          setTimeout(() => set(false), 1600);
+        } catch {
+          set(false);
+        }
+      }}
+    >
+      {state ? <Check /> : <Copy />}
+    </Icon>
+  );
+}
+const mdParts = {
+  img: ({ alt }) => <em>{alt || "Image"}</em>,
+  a: ({ href, children }) =>
+    /^https?:\/\//.test(href) ? (
+      <a href={href} target="_blank" rel="noreferrer">
+        {children}
+      </a>
+    ) : (
+      <span>{children}</span>
+    ),
+  pre: ({ children }) => (
+    <div className="pre">
+      <CopyText text={String(children.props?.children || "")} />
+      <pre dir="ltr">{children}</pre>
+    </div>
+  ),
+  p: ({ children }) => <p dir="auto">{children}</p>,
+  li: ({ children }) => <li dir="auto">{children}</li>,
+  table: ({ children }) => (
+    <div className="table">
+      <table>{children}</table>
+    </div>
+  ),
+};
+export function Message({ item }) {
+  const user = item.type === "userMessage";
+  const tool = item.type === "commandExecution";
+  if (tool || item.type === "fileChange") {
+    return (
+      <details className="activity">
+        <summary>
+          {tool ? <Terminal /> : <FilePenLine />}
+          <span>
+            {tool
+              ? item.command
+              : "Changed " + item.changes.map((x) => x.path).join(", ")}
+          </span>
+          <small>{item.status}</small>
+          <ChevronRight />
+        </summary>
+        <pre dir="ltr">
+          {tool
+            ? [item.command, item.aggregatedOutput].join("\n")
+            : item.changes.map((x) => x.diff).join("\n")}
+        </pre>
+      </details>
+    );
+  }
+  const body = user
+    ? item.content.map((i) => i.text || i.name || "[" + i.type + "]").join("\n")
+    : item.text;
+  if (!body) return null;
+  return (
+    <article className={user ? "user" : "agent"}>
+      <div dir="auto">
+        {user ? (
+          body
+        ) : (
+          <Markdown remarkPlugins={[remarkGfm]} components={mdParts}>
+            {body}
+          </Markdown>
+        )}
+      </div>
+      <CopyText text={body} />
+    </article>
+  );
+}
+export function Changes({ project, close, revision }) {
+  const [data, set] = useState(null);
+  const [count, update] = useState(0);
+  useEffect(() => {
+    let stale = false;
+    set(null);
+    api("changes", { cwd: project.cwd })
+      .then((data) => {
+        if (!stale) set(data);
+      })
+      .catch((e) => {
+        if (!stale) set({ error: e.message });
+      });
+    return () => {
+      stale = true;
+    };
+  }, [project.cwd, count, revision]);
+  return (
+    <aside className="review">
+      <header>
+        <FileDiff />
+        <strong>Changes</strong>
+        <span className="grow" />
+        <Icon title="Refresh changes" onClick={() => update((c) => c + 1)}>
+          <RefreshCw />
+        </Icon>
+        <Icon title="Close changes" onClick={close}>
+          <PanelRightClose />
+        </Icon>
+      </header>
+      {!project.branch ? (
+        <div className="empty">
+          <FolderOpen />
+          Open a Git repository to review changes.
+        </div>
+      ) : !data ? (
+        <p>Loading changes…</p>
+      ) : data.error ? (
+        <p>{data.error}</p>
+      ) : !data.status ? (
+        <div className="empty">
+          <Check />
+          No changes in {project.branch}
+        </div>
+      ) : (
+        <>
+          <div className="reviewbody">
+            <div className="branch">
+              <GitBranch />
+              {project.branch}
+            </div>
+            <pre>{data.status}</pre>
+            {data.patch ? (
+              <pre className="diff">
+                {data.patch.split("\n").map((l, i) => (
+                  <div
+                    key={i}
+                    className={
+                      l.startsWith("+")
+                        ? "add"
+                        : l.startsWith("-")
+                          ? "remove"
+                          : l.startsWith("@@")
+                            ? "line"
+                            : ""
+                    }
+                  >
+                    {l || " "}
+                  </div>
+                ))}
+              </pre>
+            ) : (
+              <p>New files have no tracked diff yet.</p>
+            )}
+          </div>
+        </>
+      )}
+    </aside>
+  );
+}
+export function Approval({ request, answer }) {
+  return (
+    <section className="approval">
+      <strong>
+        <ShieldCheck />
+        {request.command ? "Allow this command?" : "Allow these changes?"}
+      </strong>
+      {request.reason && <p dir="auto">{request.reason}</p>}
+      <pre>
+        {[request.cwd, request.command, request.grantRoot]
+          .filter(Boolean)
+          .join("\n")}
+      </pre>
+      <footer>
+        <button onClick={() => answer(false)}>Decline</button>
+        <button className="solid" onClick={() => answer(true)}>
+          Allow once
+        </button>
+      </footer>
+    </section>
+  );
+}

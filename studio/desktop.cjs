@@ -1,0 +1,115 @@
+const {
+  app,
+  BrowserWindow,
+  dialog,
+  session,
+  nativeTheme,
+  ipcMain,
+} = require("electron");
+const path = require("node:path");
+const fs = require("node:fs");
+const { pathToFileURL } = require("node:url");
+let server, win;
+app.setName("Codex Studio");
+const file = () =>
+  path.join(app.getPath("userData"), "studio-preferences.json");
+let prefs = {};
+const allowed = ["theme", "pinned", "model", "effort", "projects"];
+function makeWindow() {
+  const mac = process.platform === "darwin";
+  win = new BrowserWindow({
+    title: "Codex Studio",
+    width: 1310,
+    height: 855,
+    minWidth: 760,
+    minHeight: 520,
+    autoHideMenuBar: true,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#181818" : "#ffffff",
+    titleBarStyle: "hidden",
+    trafficLightPosition: mac ? { x: 16, y: 17 } : undefined,
+    titleBarOverlay: mac
+      ? undefined
+      : {
+          height: 46,
+          color: "#00000000",
+          symbolColor: nativeTheme.shouldUseDarkColors ? "#dddddd" : "#333333",
+        },
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      preload: path.join(__dirname, "preload.cjs"),
+    },
+  });
+  win.setMenu(null);
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (e, url) => {
+    if (url !== server.origin + "/") e.preventDefault();
+  });
+  win.on("closed", () => {
+    win = null;
+  });
+  win.loadURL(server.origin);
+}
+app
+  .whenReady()
+  .then(async () => {
+    try {
+      prefs = JSON.parse(fs.readFileSync(file(), "utf8"));
+    } catch {}
+    if (["light", "dark", "system"].includes(prefs.theme))
+      nativeTheme.themeSource = prefs.theme;
+    session.defaultSession.setPermissionRequestHandler((wc, permission, done) =>
+      done(false),
+    );
+    session.defaultSession.setPermissionCheckHandler(() => false);
+    const { serve } = await import(
+      pathToFileURL(path.join(__dirname, "server.mjs")).href
+    );
+    const fallback = path.join(app.getPath("documents"), "Codex Studio");
+    const root =
+      process.env.STUDIO_ROOT ||
+      prefs.projects?.find((p) => fs.existsSync(p)) ||
+      fallback;
+    if (root === fallback) fs.mkdirSync(root, { recursive: true });
+    server = await serve({
+      root,
+      pickFolder: async () => {
+        const r = await dialog.showOpenDialog(win, {
+          properties: ["openDirectory"],
+          title: "Open a local project",
+        });
+        return r.canceled ? null : r.filePaths[0];
+      },
+    });
+    ipcMain.on("studio:read", (e) => {
+      e.returnValue = e.sender === win?.webContents ? prefs : {};
+    });
+    ipcMain.on("studio:save", (e, key, value) => {
+      if (e.sender !== win?.webContents || !allowed.includes(key)) return;
+      if (key === "theme" && ["light", "dark", "system"].includes(value)) {
+        nativeTheme.themeSource = value;
+        if (process.platform !== "darwin")
+          win.setTitleBarOverlay({
+            symbolColor: nativeTheme.shouldUseDarkColors ? "#ddd" : "#333",
+          });
+      }
+      if (JSON.stringify(prefs[key]) === JSON.stringify(value)) return;
+      prefs[key] = value;
+      try {
+        fs.writeFileSync(file(), JSON.stringify(prefs), { mode: 0o600 });
+      } catch {}
+    });
+    makeWindow();
+    app.on("activate", () => {
+      if (!win) makeWindow();
+    });
+  })
+  .catch((e) => {
+    dialog.showErrorBox("Cannot start Codex Studio", e.message);
+    app.quit();
+  });
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
+app.on("before-quit", () => server?.close());

@@ -1,3 +1,22 @@
+# Codex Studio · community fork
+
+This fork adds an independent [local web and desktop client](studio/README.md) for Codex, plus cancellation fixes and regression tests in the [Python SDK](sdk/python) and [TypeScript SDK](sdk/typescript). The upstream CLI and the Studio client are separate programs.
+
+![Studio in dark mode, with a local project and a new chat](studio/screenshot.png)
+
+To try Studio with Node.js 22.12+ and a signed-in Codex CLI, run these commands from the repository root.
+
+```sh
+cd studio
+npm ci
+npm run build
+npm start
+```
+
+Open [Studio on this computer](http://127.0.0.1:4317) or use `npm run desktop` for the Electron app. See [the setup and testing guide](studio/README.md) for platform support, permissions and known limits.
+
+## Upstream Codex CLI
+
 <p align="center"><strong>Codex CLI</strong> is a coding agent from OpenAI that runs locally on your computer.
 <p align="center">
   <img src="https://github.com/openai/codex/blob/main/.github/codex-cli-splash.png" alt="Codex CLI splash" width="80%" />

@@ -1,0 +1,42 @@
+# Codex Studio
+
+An independent desktop and local web client for the open-source Codex app server. This is a community fork with its own UI. It is not an official OpenAI desktop release.
+
+## Start here
+
+Install [Codex CLI](https://github.com/openai/codex) and sign in with `codex login` if needed. The client uses your existing local CLI configuration. You can point `CODEX_BIN` at a trusted, absolute Codex executable, including one built from this fork. This client has no account sign-in form and does not bundle model weights.
+
+- **Windows x64** — Extract the full archive and open `Codex Studio.exe`. The portable build is unsigned.
+- **Linux x64** — Extract the archive while preserving Unix permissions and run `./codex-studio` from the extracted directory. Use a graphical session with support for Electron's sandbox.
+- **Local web** — From the Web-Desktop archive, use Node.js 22.12 or newer and run `node server.mjs "/absolute/path/to/your/project"`. On Windows use a path such as `node server.mjs "D:\Projects\demo"`. Open [the local client](http://127.0.0.1:4317). Stop the process with Ctrl+C. The compiled web app needs no npm install.
+- **macOS and other supported Electron platforms** — In the extracted Web-Desktop directory run `npm ci`, then `npm run desktop`. This uses the local OS and CPU architecture. From a repository checkout run `npm run build` first. Use `npm run pack` from a checkout to create a native package on the target OS. Signing and notarization are separate release steps.
+
+The desktop client opens the last project or a dedicated Codex Studio folder in Documents. Use **Open** to choose another folder. Set `STUDIO_ROOT` to choose a startup directory. The web server's default when started in the repository is the parent of the studio folder. We recommend specifying a project path explicitly.
+
+## Working in Studio
+
+Choose a trusted project, select a model and reasoning effort, then type a message. Enter sends and Shift+Enter inserts a line break. Chat history comes from the chosen local folder. Pin frequently used chats or use Ctrl+K to search loaded titles. Ctrl+B toggles the sidebar. Use the plus button to attach UTF-8 text files, up to 150 KB each, six per turn. The original prompt and attachments are sent to the configured model provider when you press Send.
+
+Sessions start in read-only mode. Choose Workspace write for edits. Standard command and file approvals are displayed one at a time. Unsupported server requests are rejected. The review panel uses Git status and a tracked diff against HEAD. It lists untracked files without their contents. Start with a clean working copy and inspect resulting changes. Settings offers light, dark and system themes. Persian text uses automatic direction detection.
+
+## Scope of this first release
+
+The UI shares one codebase across web and desktop. It supports a single active turn per chat, streaming, interruption, project switching, permissions, history, file attachments and Git review. Some features of the official client, including cloud tasks, audio, browser control, plugin management and scheduled jobs, are outside this release. The Python and TypeScript SDK fixes are in separate commits. Studio communicates with the installed CLI over stdio directly.
+
+The HTTP server listens on IPv4 loopback, checks Host, Origin and an instance token, and does not enable CORS. It can reach projects and execute actions with your local Codex privileges. Use on a trusted local machine only. Never expose the port through a proxy or tunnel. Remote images in chat are suppressed. The desktop shell prevents new windows and external navigation.
+
+## Development
+
+From this repository's `studio` directory use Node.js 22.12+ and npm.
+
+```sh
+npm ci
+npm run build
+npm test
+node test/cli.mjs
+npm start
+```
+
+The CLI integration test starts a temporary local model endpoint and Codex home. No paid inference is needed. The responsive UI test uses an isolated headless Chromium and an empty Codex home. Set `CHROME_BIN` to a Chromium executable and run `node test/ui.mjs`. Set `STUDIO_EXE` to a packaged binary and run `node test/desktop.mjs` to test the packaged shell. Set `SHOTS` to choose a screenshot directory.
+
+The repository license and NOTICE apply. Vite generates third-party notices under dist during production builds.
