@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from . import _initialize_metadata, errors
 from ._goal import _GoalOperationState
 from ._message_router import _TurnRegistration, _TurnSubscription
-from .client import CodexClient, CodexConfig, _turn_completion, _turn_delta
+from .client import CodexClient, CodexConfig, _login_completion, _turn_completion, _turn_delta
 from .generated.v2_all import (
     AccountLoginCompletedNotification,
     AgentMessageDeltaNotification,
@@ -411,11 +411,11 @@ class AsyncCodexClient:
 
     async def next_notification(self) -> Notification:
         """Wait for the next global notification without blocking the event loop."""
-        return await self._call_sync(self._sync.next_notification)
+        return await self._sync._router.next_global_notification_async()
 
     async def next_login_notification(self, login_id: str) -> Notification:
         """Wait for the next notification routed to one login attempt."""
-        return await self._call_sync(self._sync.next_login_notification, login_id)
+        return await self._sync._router.login_queue(login_id).next_async()
 
     async def next_turn_notification(self, turn_id: str) -> Notification:
         """Wait for the next notification routed to one turn."""
@@ -430,7 +430,20 @@ class AsyncCodexClient:
         login_id: str,
     ) -> AccountLoginCompletedNotification:
         """Wait for the completion notification routed to one login attempt."""
-        return await self._call_sync(self._sync.wait_for_login_completed, login_id)
+        router = self._sync._router
+        notifications = router.register_login(login_id)
+        close_on_exit = True
+        try:
+            while True:
+                if completed := _login_completion(await notifications.next_async(), login_id):
+                    return completed
+        except asyncio.CancelledError:
+            # Cancelling the wait leaves the login and its completion available for a retry.
+            close_on_exit = False
+            raise
+        finally:
+            if close_on_exit:
+                router.unregister_login(login_id, notifications)
 
     async def wait_for_turn_completed(self, turn_id: str) -> TurnCompletedNotification:
         """Wait for the completion notification routed to one turn."""

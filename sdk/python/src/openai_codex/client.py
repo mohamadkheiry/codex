@@ -78,6 +78,18 @@ class _ThreadStartLock:
     users: int = 0
 
 
+def _login_completion(
+    event: Notification, login_id: str
+) -> AccountLoginCompletedNotification | None:
+    if (
+        event.method == "account/login/completed"
+        and isinstance(event.payload, AccountLoginCompletedNotification)
+        and event.payload.login_id == login_id
+    ):
+        return event.payload
+    return None
+
+
 def _turn_completion(event: Notification, turn_id: str) -> TurnCompletedNotification | None:
     if (
         event.method == "turn/completed"
@@ -903,18 +915,13 @@ class CodexClient:
     ) -> AccountLoginCompletedNotification:
         """Block until the matching interactive login attempt completes."""
         router = self._router
-        router.register_login(login_id)
+        notifications = router.register_login(login_id)
         try:
             while True:
-                notification = router.next_login_notification(login_id)
-                if (
-                    notification.method == "account/login/completed"
-                    and isinstance(notification.payload, AccountLoginCompletedNotification)
-                    and notification.payload.login_id == login_id
-                ):
-                    return notification.payload
+                if completed := _login_completion(notifications.next(), login_id):
+                    return completed
         finally:
-            router.unregister_login(login_id)
+            router.unregister_login(login_id, notifications)
 
     def stream_text(
         self,

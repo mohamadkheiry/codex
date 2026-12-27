@@ -20,6 +20,62 @@ ResponseQueueItem = JsonValue | BaseException
 NotificationQueueItem = Notification | BaseException
 
 
+class _NotificationQueue:
+    """A FIFO shared by blocking and cancellable async readers."""
+
+    def __init__(self) -> None:
+        self._condition = threading.Condition()
+        self._items: deque[Notification] = deque()
+        self._failure: BaseException | None = None
+        self._waiters: set[Future[None]] = set()
+
+    def put(self, item: NotificationQueueItem) -> None:
+        with self._condition:
+            if isinstance(item, BaseException):
+                self._failure = item
+            else:
+                self._items.append(item)
+            self._condition.notify_all()
+            for waiter in self._waiters:
+                waiter.set_result(None)
+            self._waiters.clear()
+
+    def _read_ready(self) -> Notification | None:
+        if self._items:
+            return self._items.popleft()
+        if self._failure is not None:
+            # Preserve the original error once, then leave EOF without a traceback.
+            failure = self._failure
+            self._failure = TransportClosedError(str(failure))
+            raise failure
+        return None
+
+    def next(self) -> Notification:
+        with self._condition:
+            while (item := self._read_ready()) is None:
+                self._condition.wait()
+            return item
+
+    async def next_async(self) -> Notification:
+        # Yield even if notifications are already buffered.
+        with self._condition:
+            buffered = bool(self._items)
+        if buffered:
+            await asyncio.sleep(0)
+        while True:
+            with self._condition:
+                if (item := self._read_ready()) is not None:
+                    return item
+                waiter: Future[None] = Future()
+                self._waiters.add(waiter)
+            # Only signal availability. A cancelled reader must not take the item.
+            try:
+                await asyncio.shield(asyncio.wrap_future(waiter))
+            finally:
+                with self._condition:
+                    self._waiters.discard(waiter)
+
+
 @dataclass
 class _TurnState:
     id: str
@@ -140,14 +196,14 @@ class MessageRouter:
         self._lock = threading.RLock()
         self._closed_reason: str | None = None
         self._response_waiters: dict[str, queue.Queue[ResponseQueueItem]] = {}
-        self._login_notifications: dict[str, queue.Queue[NotificationQueueItem]] = {}
+        self._login_notifications: dict[str, _NotificationQueue] = {}
         self._pending_login_notifications: dict[str, deque[Notification]] = {}
         self._turn_condition = threading.Condition(self._lock)
         self._turn_states: dict[str, _TurnState] = {}
         self._turn_notifications: dict[str, _TurnSubscription] = {}
         self._pending_turn_requests: dict[str, BaseException | None] = {}
         self._goal_operations: dict[str, _GoalOperationState] = {}
-        self._global_notifications: queue.Queue[NotificationQueueItem] = queue.Queue()
+        self._global_notifications = _NotificationQueue()
 
     @property
     def closed(self) -> bool:
@@ -175,47 +231,49 @@ class MessageRouter:
         with self._lock:
             self._response_waiters.pop(request_id, None)
 
-    @staticmethod
-    def _next_notification(notifications: queue.Queue[NotificationQueueItem]) -> Notification:
-        item = notifications.get()
-        if isinstance(item, BaseException):
-            # Leave EOF for the next reader without retaining this reader's traceback.
-            notifications.put(TransportClosedError(str(item)))
-            raise item
-        return item
-
     def next_global_notification(self) -> Notification:
         """Block until the next notification that is not scoped to a turn."""
 
-        return self._next_notification(self._global_notifications)
+        return self._global_notifications.next()
 
-    def register_login(self, login_id: str) -> None:
+    async def next_global_notification_async(self) -> Notification:
+        return await self._global_notifications.next_async()
+
+    def register_login(self, login_id: str) -> _NotificationQueue:
         """Register a queue for one interactive login attempt."""
 
-        login_queue: queue.Queue[NotificationQueueItem] = queue.Queue()
         with self._lock:
             if login_id in self._login_notifications:
-                return
+                return self._login_notifications[login_id]
+            login_queue = _NotificationQueue()
             for notification in self._pending_login_notifications.pop(login_id, ()):
                 login_queue.put(notification)
             if self._closed_reason is not None:
                 login_queue.put(TransportClosedError(self._closed_reason))
             self._login_notifications[login_id] = login_queue
+            return login_queue
 
-    def unregister_login(self, login_id: str) -> None:
+    def unregister_login(self, login_id: str, expected: _NotificationQueue | None = None) -> None:
         """Stop routing future notifications for one login attempt."""
 
         with self._lock:
-            self._login_notifications.pop(login_id, None)
+            current = self._login_notifications.get(login_id)
+            if current is not None and (expected is None or expected is current):
+                del self._login_notifications[login_id]
+                current.put(TransportClosedError("Login subscription closed"))
 
-    def next_login_notification(self, login_id: str) -> Notification:
-        """Block until the next notification for a registered login attempt."""
+    def login_queue(self, login_id: str) -> _NotificationQueue:
+        """Look up the queue for a registered login attempt."""
 
         with self._lock:
             login_queue = self._login_notifications.get(login_id)
         if login_queue is None:
             raise RuntimeError(f"login {login_id!r} is not registered for waiting")
-        return self._next_notification(login_queue)
+        return login_queue
+
+    def next_login_notification(self, login_id: str) -> Notification:
+        """Block until the next notification for a registered login attempt."""
+        return self.login_queue(login_id).next()
 
     @contextmanager
     def pending_turn(self, thread_id: str) -> Generator[dict[str, int], None, None]:
