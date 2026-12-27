@@ -28,7 +28,7 @@ try {
     dir: stage,
     name: "Codex Studio",
     appBundleId: "dev.local.codexstudio",
-    out: resolve("out"),
+    out: resolve("out", pkg.version),
     prune: false,
     asar: true,
     electronVersion: pkg.devDependencies.electron,

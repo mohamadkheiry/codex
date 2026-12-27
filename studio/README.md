@@ -19,7 +19,13 @@ Choose a trusted project, select a model and reasoning effort, then type a messa
 
 Sessions start in read-only mode. Choose Workspace write for edits. Standard command and file approvals are displayed one at a time. Unsupported server requests are rejected. The review panel uses Git status and a tracked diff against HEAD. It lists untracked files without their contents. Start with a clean working copy and inspect resulting changes. Settings offers light, dark and system themes. Persian text uses automatic direction detection.
 
-## Scope of this first release
+## Model, reasoning and speed
+
+Open the model control next to Send. Drag the slider or use the arrow keys to set reasoning effort. On models that offer Low, Medium, High, Extra High and Max, the fourth stop selects Extra High. Click the model name to switch models or select Ultra or Persistent when supported.
+
+The lightning button switches between standard speed and Fast for subsequent Studio requests. Fast can increase usage. The reset arrow restores the current project's CLI defaults. Studio saves overrides in its own preferences and leaves the CLI configuration file unchanged.
+
+## Scope of this release
 
 The UI shares one codebase across web and desktop. It supports a single active turn per chat, streaming, interruption, project switching, permissions, history, file attachments and Git review. Some features of the official client, including cloud tasks, audio, browser control, plugin management and scheduled jobs, are outside this release. The Python and TypeScript SDK fixes are in separate commits. Studio communicates with the installed CLI over stdio directly.
 
@@ -38,5 +44,7 @@ npm start
 ```
 
 The CLI integration test starts a temporary local model endpoint and Codex home. No paid inference is needed. The responsive UI test uses an isolated headless Chromium and an empty Codex home. Set `CHROME_BIN` to a Chromium executable and run `node test/ui.mjs`. Set `STUDIO_EXE` to a packaged binary and run `node test/desktop.mjs` to test the packaged shell. Set `SHOTS` to choose a screenshot directory.
+
+Run `node test/picker.mjs` with the same Chromium configuration to verify the slider, model options and submitted parameters using a local fixture. Packaged apps are written under `out/<version>/`.
 
 The repository license and NOTICE apply. Vite generates third-party notices under dist during production builds.

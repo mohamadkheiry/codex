@@ -14,7 +14,7 @@ app.setName("Codex Studio");
 const file = () =>
   path.join(app.getPath("userData"), "studio-preferences.json");
 let prefs = {};
-const allowed = ["theme", "pinned", "model", "effort", "projects"];
+const allowed = ["theme", "pinned", "model", "effort", "tier", "projects"];
 function makeWindow() {
   const mac = process.platform === "darwin";
   win = new BrowserWindow({

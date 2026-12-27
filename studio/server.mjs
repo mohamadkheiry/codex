@@ -147,16 +147,49 @@ export async function serve({
     }
     const c = await connect(p);
     if (action === "models") {
-      const result = await c.call("model/list", {});
-      return result.data
-        .filter((x) => !x.hidden)
-        .map((x) => ({
+      const [result, { config = {} }] = await Promise.all([
+        c.call("model/list", {}),
+        c
+          .call("config/read", {
+            cwd,
+            includeLayers: false,
+            excludeOrigins: true,
+          })
+          .catch(() => ({})),
+      ]);
+      const visible = result.data.filter((x) => !x.hidden);
+      const preferred =
+        visible.find((x) => x.model === config.model) ??
+        visible.find((x) => x.isDefault) ??
+        visible[0];
+      // Only expose supported choices. The rest of the CLI config stays private.
+      p.models = visible.map((x) => {
+        const efforts = x.supportedReasoningEfforts.map(
+          (e) => e.reasoningEffort,
+        );
+        const effort =
+          x === preferred && efforts.includes(config.model_reasoning_effort)
+            ? config.model_reasoning_effort
+            : x.defaultReasoningEffort;
+        const fastTier =
+          x.serviceTiers?.find((t) => ["priority", "fast"].includes(t.id))
+            ?.id ??
+          (x.additionalSpeedTiers?.includes("fast") ? "priority" : undefined);
+        return {
           model: x.model,
           name: x.displayName || x.model,
-          default: x.isDefault,
-          effort: x.defaultReasoningEffort,
-          efforts: x.supportedReasoningEfforts.map((e) => e.reasoningEffort),
-        }));
+          default: x === preferred,
+          effort: efforts.includes(effort) ? effort : efforts[0],
+          efforts,
+          fastTier,
+          fast:
+            !!fastTier &&
+            ["priority", "fast"].includes(
+              config.service_tier ?? x.defaultServiceTier,
+            ),
+        };
+      });
+      return p.models;
     }
     if (action === "threads") {
       const result = await c.call("thread/list", {
@@ -209,6 +242,16 @@ export async function serve({
     const sandbox = b.write === true ? "workspace-write" : "read-only";
     const opts = { cwd, approvalPolicy: "on-request", sandbox };
     if (b.model) opts.model = requireString(b.model, 180);
+    const model = p.models?.find((x) => x.model === opts.model);
+    if (
+      b.tier !== undefined &&
+      (!model?.fastTier || !["default", model.fastTier].includes(b.tier))
+    )
+      throw Error("This speed is unavailable for the selected model.");
+    if (model && b.effort && !model.efforts.includes(b.effort))
+      throw Error(
+        "This reasoning effort is unavailable for the selected model.",
+      );
     let id = b.id;
     if (!id) {
       const { thread } = await c.call("thread/start", opts);
@@ -297,6 +340,7 @@ export async function serve({
         sandboxPolicy,
         model: opts.model,
         effort: b.effort || undefined,
+        serviceTierForTurn: b.tier,
         input: [{ type: "text", text, text_elements: [] }],
       });
       job.turnId = turn.id;

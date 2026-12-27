@@ -11,14 +11,20 @@ process.env.CODEX_HOME = base;
 delete process.env.OPENAI_API_KEY;
 delete process.env.CODEX_API_KEY;
 let calls = 0;
+const received = [];
 const fixture = createServer(async (req, res) => {
   if (req.method !== "POST" || !req.url.startsWith("/v1/responses")) {
     res.writeHead(404);
     res.end();
     return;
   }
-  for await (const _ of req) {
-  }
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const request = JSON.parse(Buffer.concat(chunks).toString());
+  received.push({
+    effort: request.reasoning?.effort,
+    tier: request.service_tier,
+  });
   calls++;
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
@@ -71,6 +77,8 @@ await writeFile(
   path.join(base, "config.toml"),
   [
     'model = "gpt-5.4"',
+    'model_reasoning_effort = "xhigh"',
+    'service_tier = "priority"',
     'model_provider = "local_test"',
     "[model_providers.local_test]",
     'name = "Studio integration test"',
@@ -106,8 +114,34 @@ try {
     assert(result.some((e) => e.item?.text?.includes("سلام")));
     return result[0].id;
   }
-  const id = await post("send", { text: "Hello", model: "gpt-5.4" });
-  await post("send", { text: "Follow up", id, model: "gpt-5.4" });
+  const models = await post("models", {});
+  const selected =
+    models.find((m) => m.efforts.includes("xhigh") && m.fastTier) ??
+    models.find((m) => m.efforts.includes("xhigh"));
+  assert(selected);
+  const { model, fastTier } = selected;
+  const id = await post("send", {
+    text: "Hello",
+    model,
+    effort: "xhigh",
+    tier: fastTier,
+  });
+  await post("send", {
+    text: "Follow up",
+    id,
+    model,
+    effort: "medium",
+    tier: fastTier ? "default" : undefined,
+  });
+  console.log("Local provider received", received);
+  assert.deepEqual(
+    received.map((x) => x.effort),
+    ["xhigh", "medium"],
+  );
+  if (fastTier) {
+    assert.equal(received[0].tier, fastTier);
+    assert([undefined, "default"].includes(received[1].tier));
+  }
   assert.equal(calls, 2);
   const history = await post("read", { id });
   assert.equal(

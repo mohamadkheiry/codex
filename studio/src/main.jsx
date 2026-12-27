@@ -38,6 +38,7 @@ import {
 import { api, get, save, label, timeAgo, upsert } from "./data";
 import { Mark, Icon, Dialog, Changes, Message, Approval } from "./views";
 import "./style.css";
+import ModelPicker from "./ModelPicker";
 
 const prompts = [
   [
@@ -56,7 +57,6 @@ const prompts = [
     "Review my uncommitted changes for correctness and regressions. Prioritize findings by impact and cite the relevant files.",
   ],
 ];
-const caps = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 const choices = [
   ["system", "System", Monitor],
   ["light", "Light", Sun],
@@ -72,6 +72,7 @@ function App() {
   const [models, setModels] = useState([]);
   const [model, chooseModel] = useState(() => get("model", ""));
   const [effort, setEffort] = useState(() => get("effort", ""));
+  const [tier, setTier] = useState(() => get("tier", ""));
   const [theme, setTheme] = useState(() => get("theme", "system"));
   const [current, select] = useState(null);
   const [items, setItems] = useState([]);
@@ -103,6 +104,7 @@ function App() {
     models.find((x) => x.default) ||
     models[0];
   const level = active?.efforts.includes(effort) ? effort : active?.effort;
+  const fast = !!active?.fastTier && (tier ? tier === "fast" : active.fast);
   const title = threads.find((t) => t.id === current)?.title;
   const { cwd, branch } = project;
   const warn = (e) => setError(e.message || String(e));
@@ -250,6 +252,11 @@ function App() {
           id: current,
           model: active?.model,
           effort: level,
+          tier: active?.fastTier
+            ? fast
+              ? active.fastTier
+              : "default"
+            : undefined,
           text: body,
           write,
         },
@@ -338,9 +345,10 @@ function App() {
     save("theme", theme);
     save("model", model);
     save("effort", effort);
+    save("tier", tier);
     save("pinned", pinned);
     save("projects", projects);
-  }, [theme, model, effort, pinned, projects]);
+  }, [theme, model, effort, tier, pinned, projects]);
   useEffect(() => {
     const mq = matchMedia("(max-width:767px)");
     const resize = () => expand(!mq.matches);
@@ -736,59 +744,27 @@ function App() {
                   )}
                 </div>
                 <span className="grow" />
-                <div className="control">
-                  <button
-                    title="Model and reasoning"
-                    aria-label="Model and reasoning"
-                    className="model"
-                    disabled={!active || busy}
-                    onClick={() => menuClick("model")}
-                  >
-                    <span>
-                      {active?.name || (connected ? "Default model" : "Codex")}
-                    </span>
-                    {level && <em>{caps(level)}</em>}
-                    <ChevronDown />
-                  </button>
-                  {menu === "model" && (
-                    <div className="popup models">
-                      <h3>Model</h3>
-                      <div>
-                        {models.map((m) => (
-                          <button
-                            key={m.model}
-                            onClick={() => {
-                              chooseModel(m.model);
-                              setEffort(m.effort);
-                            }}
-                          >
-                            {m.name}
-                            {active === m && <Check />}
-                          </button>
-                        ))}
-                      </div>
-                      {!!active.efforts.length && (
-                        <>
-                          <h3>Reasoning effort</h3>
-                          <div>
-                            {active.efforts.map((l) => (
-                              <button
-                                key={l}
-                                onClick={() => {
-                                  setEffort(l);
-                                  pop("");
-                                }}
-                              >
-                                {caps(l)}
-                                {level === l && <Check />}
-                              </button>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
+                <ModelPicker
+                  active={active}
+                  models={models}
+                  level={level}
+                  fast={fast}
+                  busy={busy}
+                  connected={connected}
+                  open={menu === "model"}
+                  toggle={() => menuClick("model")}
+                  onEffort={setEffort}
+                  onFast={() => setTier(fast ? "default" : "fast")}
+                  onModel={(next) => {
+                    chooseModel(next.model);
+                    setEffort(next.efforts.includes(level) ? level : "");
+                  }}
+                  onReset={() => {
+                    chooseModel("");
+                    setEffort("");
+                    setTier("");
+                  }}
+                />
                 {busy ? (
                   <button
                     className="send"
@@ -958,7 +934,7 @@ function App() {
           </p>
           <p>{cwd}</p>
           <footer>
-            <small>Codex Studio · Independent client · 0.1.0</small>
+            <small>Codex Studio · Independent client · 0.1.1</small>
             <button onClick={() => open(cwd)} disabled={busy}>
               Reconnect
             </button>

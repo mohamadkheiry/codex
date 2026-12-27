@@ -86,6 +86,75 @@ test("rejects foreign origins, stale sessions and unknown threads", async (t) =>
   assert.equal((await (await post("threads")).json()).list.length, 1);
   assert.equal((await post("read", { id: "foreign" })).status, 400);
 });
+test("limits the picker to supported choices and keeps unrelated CLI configuration private", async (t) => {
+  const { c, post } = await fixture(t);
+  const original = c.call.bind(c);
+  let hasConfig = true;
+  c.call = async (name, p) => {
+    if (name === "config/read") {
+      if (!hasConfig) throw Error("not supported");
+      return {
+        config: {
+          model: "new",
+          model_reasoning_effort: "xhigh",
+          service_tier: "priority",
+          other: "private",
+        },
+      };
+    }
+    if (name === "model/list") {
+      const base = {
+        model: "old",
+        isDefault: true,
+        defaultReasoningEffort: "medium",
+        supportedReasoningEfforts: ["medium", "xhigh"].map(
+          (reasoningEffort) => ({ reasoningEffort }),
+        ),
+      };
+      return {
+        data: [
+          base,
+          {
+            ...base,
+            model: "new",
+            isDefault: false,
+            additionalSpeedTiers: ["fast"],
+          },
+          { ...base, model: "hidden", hidden: true },
+        ],
+      };
+    }
+    return original(name, p);
+  };
+  const data = await (await post("models")).json();
+  assert.equal(data.length, 2);
+  assert.equal(data[0].default, false);
+  assert.equal(data[0].fast, false);
+  assert.deepEqual(data[1], {
+    model: "new",
+    name: "new",
+    default: true,
+    effort: "xhigh",
+    efforts: ["medium", "xhigh"],
+    fastTier: "priority",
+    fast: true,
+  });
+  for (const options of [
+    { model: "old", tier: "priority" },
+    { model: "new", tier: "other" },
+    { model: "new", effort: "ultra" },
+  ])
+    assert.equal(
+      (await post("send", { text: "test", ...options })).status,
+      400,
+    );
+  assert.equal(c.calls.length, 0);
+  hasConfig = false;
+  const fallback = await (await post("models")).json();
+  assert.equal(fallback[0].default, true);
+  assert.equal(fallback[1].fast, false);
+  assert.equal(fallback[1].effort, "medium");
+});
 test("sends a read-only turn, filters unrelated events and resumes with explicit workspace permission", async (t) => {
   const { c, post } = await fixture(t);
   const data = (await (await post("send", { text: "check" })).text())

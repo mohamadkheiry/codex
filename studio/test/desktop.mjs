@@ -28,11 +28,28 @@ try {
   await btn("Settings").click();
   await btn("Dark").click();
   await btn("Close").click();
+  await btn("Model and reasoning").click();
+  const slider = page.getByRole("slider", { name: "Reasoning effort" });
+  await slider.press("Home");
+  for (let i = 0; i < Number(await slider.getAttribute("max")); i++) {
+    if ((await slider.getAttribute("aria-valuetext")) === "Extra High") break;
+    await slider.press("ArrowRight");
+  }
+  assert.equal(await slider.getAttribute("aria-valuetext"), "Extra High");
+  await page.mouse.move(0, 0);
+  await page.screenshot({
+    path: path.join(out, "windows-service.png"),
+    animations: "disabled",
+  });
+  await slider.press("Escape");
+  assert.equal(await slider.count(), 0);
   await page
     .getByRole("textbox", { name: "Message Codex" })
     .fill("بررسی تغییرات پروژه");
   await page.screenshot({ path: path.join(out, "windows-fa.png") });
-  console.log("Desktop loaded, connected, changed theme and rendered Persian.");
+  console.log(
+    "Desktop loaded, connected, changed theme, selected Extra High and rendered Persian.",
+  );
 } finally {
   await application?.close();
   await rm(base, {
